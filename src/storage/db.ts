@@ -8,6 +8,7 @@ const DAY_PREFIX = 'day:';
 const SETTINGS_KEY = 'settings';
 const APP = '5-wins';
 const VERSION = 1;
+const MAX_DEEDS = 5;
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -31,9 +32,11 @@ function normalizeSettings(raw: unknown): Settings | null {
   const deeds = {} as Record<WinId, string[]>;
   for (const win of WINS) {
     const list = rawDeeds[win];
-    deeds[win] = Array.isArray(list) && list.every((x) => typeof x === 'string')
-      ? [...list]
-      : [...d.deeds[win]];
+    const clean = Array.isArray(list)
+      ? list.filter((x): x is string => typeof x === 'string' && x.trim() !== '')
+          .map((x) => x.trim()).slice(0, MAX_DEEDS)
+      : [];
+    deeds[win] = clean.length > 0 ? clean : [...d.deeds[win]];
   }
 
   const h = raw.dayStartHour;

@@ -74,7 +74,8 @@ export function putOffLast(
 }
 
 export function deedCounts(log: Log, today: DayKey, days = 30): Record<WinId, Record<string, number>> {
-  const out = perWin<Record<string, number>>(() => ({}));
+  // No prototype, so a deed named "constructor" or "__proto__" is just a key.
+  const out = perWin<Record<string, number>>(() => Object.create(null));
   for (const k of windowDays(log, today, days)) {
     for (const x of log[k] ?? []) out[x.win][x.deed] = (out[x.win][x.deed] ?? 0) + 1;
   }

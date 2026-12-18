@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { dayKey, isGold, logWin, undoWin } from '../domain/days';
 import type { DayKey, Entry, Log, Settings, WinId } from '../domain/types';
+import { FW } from '../fivewins';
 import { loadState, requestPersist, saveDay } from '../storage/db';
 import { HistoryScreen, type HistoryTab } from './HistoryScreen';
 import { SettingsScreen } from './SettingsScreen';
@@ -24,19 +25,28 @@ function untilNextDay(now: Date, dayStartHour: number): number {
 
 export function App() {
   const [state, setState] = useState<State | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [today, setToday] = useState<DayKey>(() => dayKey(new Date(), 3));
   // Latest log, so two quick changes never build on a stale copy.
   const logRef = useRef<Log>({});
+  // Days whose last write failed; each is written again on the next change.
+  const failedDays = useRef(new Set<DayKey>());
 
   useEffect(() => {
     // Ask the browser to keep this data once per app start.
     void requestPersist();
+    setLoadFailed(false);
     loadState().then(({ log, settings }) => {
       logRef.current = log;
       setToday(dayKey(new Date(), settings.dayStartHour));
       setState({ log, settings, screen: 'today', tab: 'month' });
-    }, (err) => console.error('Could not load the log', err));
-  }, []);
+    }, (err) => {
+      console.error('Could not load the log', err);
+      setLoadFailed(true);
+    });
+  }, [attempt]);
 
   // The day can turn over while the app sits in the background or stays open.
   const dayStartHour = state?.settings.dayStartHour;
@@ -67,13 +77,28 @@ export function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  if (!state) return <div className="app" />;
+  if (!state) {
+    if (!loadFailed) return <div className="app" />;
+    return (
+      <div className="app">
+        <div className="load-error" role="status">
+          <p className="body">Could not open your log.</p>
+          <FW.Button onClick={() => setAttempt((n) => n + 1)}>Try again</FW.Button>
+        </div>
+      </div>
+    );
+  }
 
+  // A day that failed to save is written again with the next change, from the in-memory log.
   function change(key: DayKey, next: Log) {
     if (next === logRef.current) return;
     logRef.current = next;
     setState((s) => s && { ...s, log: next });
-    saveDay(key, next[key] ?? []).catch((err) => console.error('Could not save', key, err));
+    const days = new Set([key, ...failedDays.current]);
+    void Promise.all([...days].map((k) => saveDay(k, logRef.current[k] ?? []).then(
+      () => { failedDays.current.delete(k); },
+      (err) => { console.error('Could not save', k, err); failedDays.current.add(k); },
+    ))).then(() => setSaveFailed(failedDays.current.size > 0));
   }
 
   const go = (screen: Screen) => setState((s) => s && { ...s, screen });
@@ -108,6 +133,8 @@ export function App() {
           }}
           onImported={({ log: l, settings: next }) => {
             logRef.current = l;
+            failedDays.current.clear();
+            setSaveFailed(false);
             setState((s) => s && { ...s, log: l, settings: next });
             setToday(dayKey(new Date(), next.dayStartHour));
           }}
@@ -136,6 +163,7 @@ export function App() {
         settings={settings}
         log={log}
         editing={editing}
+        saveFailed={saveFailed}
         onLog={(e: Entry) => { const k = target(); change(k, logWin(logRef.current, k, e)); }}
         onUndo={(w: WinId) => { const k = target(); change(k, undoWin(logRef.current, k, w)); }}
         onOpenHistory={() => setState((s) => s && { ...s, screen: 'history', tab: 'month' })}

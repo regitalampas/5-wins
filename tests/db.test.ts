@@ -113,6 +113,32 @@ describe('export and import', () => {
   });
 });
 
+describe('deed normalizing', () => {
+  const imported = async (deeds: unknown) => {
+    await importJson(file({ settings: { deeds } }));
+    return (await loadState()).settings.deeds;
+  };
+
+  it('drops non-string and blank deeds, trims, and caps at five', async () => {
+    const d = await imported({
+      physical: [' Lift ', '', '   ', 5, null, 'Run', 'Swim', 'Walk', 'Yoga', 'Row'],
+    });
+    expect(d.physical).toEqual(['Lift', 'Run', 'Swim', 'Walk', 'Yoga']);
+  });
+
+  it('falls back to the default deeds when a win ends up empty', async () => {
+    const d = await imported({ mental: ['', 7], spiritual: [], heart: 'x' });
+    expect(d.mental).toEqual(DEFAULT_SETTINGS.deeds.mental);
+    expect(d.spiritual).toEqual(DEFAULT_SETTINGS.deeds.spiritual);
+    expect(d.heart).toEqual(DEFAULT_SETTINGS.deeds.heart);
+  });
+
+  it('normalizes stored settings on load too', async () => {
+    await saveSettings({ ...structuredClone(DEFAULT_SETTINGS), deeds: { ...DEFAULT_SETTINGS.deeds, financial: [' ', 'Save '] } });
+    expect((await loadState()).settings.deeds.financial).toEqual(['Save']);
+  });
+});
+
 describe('requestPersist', () => {
   it('returns false when the storage API is unavailable', async () => {
     expect(await requestPersist()).toBe(false);

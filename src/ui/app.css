@@ -27,6 +27,27 @@ html, body {
 }
 .today > .fw-ascent { min-height: 0; padding: 0 var(--space-3); }
 .today > .fw-dock { position: relative; }
+/* An inline line between the ascent and the dock; no pop-up. */
+.today > .save-error {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(env(safe-area-inset-bottom) + 124px); /* just above the dock */
+  margin: 0;
+  text-align: center;
+  color: var(--ink-muted);
+}
+.app > .load-error {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-3);
+  background: var(--ground);
+  color: var(--ink);
+}
+.load-error > p { margin: 0; }
 
 .sr-only {
   position: absolute;

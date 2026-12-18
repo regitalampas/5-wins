@@ -15,6 +15,8 @@ export interface TodayScreenProps {
   settings: Settings;
   log: Log;
   editing?: boolean;
+  /** True while the last save to this device failed. */
+  saveFailed?: boolean;
   onLog(e: Entry): void;
   onUndo(w: WinId): void;
   onOpenHistory(): void;
@@ -86,6 +88,9 @@ export function TodayScreen(props: TodayScreenProps) {
       <p className="sr-only" aria-live="polite">
         {gold ? 'Five wins. Gold day.' : `${order.length} of 5 wins`}
       </p>
+      {props.saveFailed ? (
+        <p className="body save-error" role="status">Could not save this win.</p>
+      ) : null}
       {open ? (
         <div
           className="fw-scrim"

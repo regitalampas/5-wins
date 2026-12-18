@@ -103,3 +103,12 @@ test('insights: deed not stated when win done on <10 days', () => {
   const log = build(9, () => [e('physical', 'Lift')]);
   expect(insights(log, TODAY).some((s) => s.includes('was Lift'))).toBe(false);
 });
+
+test('deedCounts: deeds named like object built-ins are counted as plain keys', () => {
+  const log: Log = { [yesterday]: [e('physical', 'constructor'), e('mental', '__proto__')] };
+  const out = deedCounts(log, TODAY, 30);
+  expect(out.physical.constructor).toBe(1);
+  expect(out.mental['__proto__']).toBe(1);
+  expect(Object.keys(out.physical)).toEqual(['constructor']);
+  expect(out.spiritual.toString).toBeUndefined();
+});
