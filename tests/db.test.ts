@@ -1,0 +1,120 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS, type Entry } from '../src/domain/types';
+import {
+  clearStore, exportJson, importJson, loadState, requestPersist, saveDay, saveSettings,
+} from '../src/storage/db';
+
+const e = (win: Entry['win'], deed = 'x'): Entry => ({ win, deed, at: '2026-01-02T10:00:00' });
+const file = (over: Record<string, unknown> = {}) =>
+  JSON.stringify({ app: '5-wins', version: 1, exportedAt: 'now', log: {}, ...over });
+
+beforeEach(async () => { await clearStore(); });
+
+describe('storage', () => {
+  it('loads defaults on an empty store, as copies', async () => {
+    const a = await loadState();
+    expect(a.log).toEqual({});
+    expect(a.settings).toEqual(DEFAULT_SETTINGS);
+    a.settings.deeds.physical.push('mutated');
+    a.settings.rankNames[0] = 'mutated';
+    expect(DEFAULT_SETTINGS.deeds.physical).not.toContain('mutated');
+    expect(DEFAULT_SETTINGS.rankNames[0]).toBe('Mortal');
+  });
+
+  it('round-trips days and settings; empty array deletes the key', async () => {
+    await saveDay('2026-01-02', [e('physical'), e('mental')]);
+    await saveDay('2026-01-03', [e('heart')]);
+    const s = { ...structuredClone(DEFAULT_SETTINGS), dayStartHour: 5 };
+    await saveSettings(s);
+    let st = await loadState();
+    expect(st.log['2026-01-02']).toEqual([e('physical'), e('mental')]);
+    expect(st.settings.dayStartHour).toBe(5);
+    await saveDay('2026-01-03', []);
+    st = await loadState();
+    expect(Object.keys(st.log)).toEqual(['2026-01-02']);
+  });
+
+  it('fills missing and invalid settings fields from defaults', async () => {
+    await saveSettings({
+      deeds: { physical: ['Swim'] }, dayStartHour: 12, rankNames: ['A', '', 'C'],
+    } as never);
+    const { settings } = await loadState();
+    expect(settings.deeds.physical).toEqual(['Swim']);
+    expect(settings.deeds.heart).toEqual(DEFAULT_SETTINGS.deeds.heart);
+    expect(settings.dayStartHour).toBe(3);
+    expect(settings.rankNames).toHaveLength(10);
+    expect(settings.rankNames.slice(0, 4)).toEqual(['A', 'Initiate', 'C', 'Champion']);
+  });
+});
+
+describe('export and import', () => {
+  it('export then import on a cleared store restores everything', async () => {
+    await saveDay('2026-01-02', [e('physical'), { ...e('mental'), edited: true }]);
+    await saveSettings({ ...structuredClone(DEFAULT_SETTINGS), dayStartHour: 4 });
+    const before = await loadState();
+    const text = await exportJson();
+    const parsed = JSON.parse(text);
+    expect(parsed.app).toBe('5-wins');
+    expect(parsed.version).toBe(1);
+    expect(typeof parsed.exportedAt).toBe('string');
+    await clearStore();
+    expect(await importJson(text)).toEqual({ ok: true });
+    expect(await loadState()).toEqual(before);
+  });
+
+  it('import replaces all existing days and settings', async () => {
+    await saveDay('2026-01-01', [e('heart')]);
+    await saveSettings({ ...structuredClone(DEFAULT_SETTINGS), dayStartHour: 6 });
+    const r = await importJson(file({ log: { '2026-02-02': [e('physical')] } }));
+    expect(r).toEqual({ ok: true });
+    const st = await loadState();
+    expect(Object.keys(st.log)).toEqual(['2026-02-02']);
+    expect(st.settings).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('normalizes partial settings in the file', async () => {
+    await importJson(file({ settings: { dayStartHour: 2 } }));
+    const { settings } = await loadState();
+    expect(settings.dayStartHour).toBe(2);
+    expect(settings.rankNames).toEqual(DEFAULT_SETTINGS.rankNames);
+  });
+
+  const bad: [string, string][] = [
+    ['empty object', '{}'],
+    ['invalid JSON', '{nope'],
+    ['non-object JSON', '[]'],
+    ['null', 'null'],
+    ['foreign app', file({ app: 'other' })],
+    ['wrong version', file({ version: 2 })],
+    ['array log', file({ log: [] })],
+    ['missing log', JSON.stringify({ app: '5-wins', version: 1 })],
+    ['bad day key', file({ log: { '2026-1-2': [e('physical')] } })],
+    ['impossible date', file({ log: { '2026-02-31': [e('physical')] } })],
+    ['gold win', file({ log: { '2026-01-02': [{ ...e('physical'), win: 'gold' }] } })],
+    ['non-string deed', file({ log: { '2026-01-02': [{ ...e('physical'), deed: 5 }] } })],
+    ['non-string at', file({ log: { '2026-01-02': [{ ...e('physical'), at: 5 }] } })],
+    ['edited false', file({ log: { '2026-01-02': [{ ...e('physical'), edited: false }] } })],
+    ['non-array day', file({ log: { '2026-01-02': {} } })],
+    ['duplicate win', file({ log: { '2026-01-02': [e('physical'), e('physical')] } })],
+    ['settings not an object', file({ settings: 'x' })],
+    ['settings deeds not an object', file({ settings: { deeds: 5 } })],
+  ];
+  it.each(bad)('rejects %s and leaves the log untouched', async (_n, text) => {
+    await saveDay('2026-01-01', [e('heart')]);
+    const before = await loadState();
+    const r = await importJson(text);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.reason.length).toBeGreaterThan(0);
+      expect(r.reason).not.toMatch(/!/);
+    }
+    expect(await loadState()).toEqual(before);
+  });
+});
+
+describe('requestPersist', () => {
+  it('returns false when the storage API is unavailable', async () => {
+    expect(await requestPersist()).toBe(false);
+  });
+});
