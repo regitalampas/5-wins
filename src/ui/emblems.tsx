@@ -149,16 +149,20 @@ export function Emblem(props: { rank: number; size?: number }) {
   );
 }
 
-/** One leaf per prestige. */
+const MAX_LEAVES = 3;
+
+/** One leaf per prestige; past three, one leaf and the number. */
 export function Laurel(props: { count: number }) {
   if (props.count <= 0) return null;
+  const many = props.count > MAX_LEAVES;
   return (
     <span className="laurel" role="img" aria-label={`Prestige ${props.count}`}>
-      {Array.from({ length: props.count }, (_, i) => (
+      {Array.from({ length: many ? 1 : props.count }, (_, i) => (
         <svg key={i} width={24} height={24} viewBox="0 0 48 48" aria-hidden>
           <path fill="currentColor" fillRule="evenodd" d={LEAF} />
         </svg>
       ))}
+      {many ? <span className="small" aria-hidden>{props.count}</span> : null}
     </span>
   );
 }

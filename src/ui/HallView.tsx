@@ -18,8 +18,8 @@ export function HallView({ log, today, rankNames }: HallViewProps) {
     <div className="hall">
       {level.prestige > 0 ? (
         <p className="hall-prestige">
+          <span className="label" aria-hidden>Prestige</span>
           <Laurel count={level.prestige} />
-          <span className="label">Prestige {level.prestige}</span>
         </p>
       ) : null}
       <ol className="hall-ranks" aria-label="Ranks">

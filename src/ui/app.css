@@ -76,20 +76,26 @@ html, body {
    centered axis, which belongs to the figure, stair and light alone. */
 .status-rank {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto minmax(0, auto);
+  /* Ends at least space-3 left of the centre axis, whatever the name or leaves. */
+  max-width: calc(50% - var(--space-3));
   justify-content: start;
   align-items: center;
   column-gap: var(--space-2);
   row-gap: var(--space-1);
 }
 .status-rank .rank-emblem { grid-row: span 2; }
-.rank-name { display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+/* When the name and leaves don't fit beside each other, the leaves drop under the name. */
+.rank-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); min-width: 0; white-space: nowrap; }
+.rank-name > .small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rank-name .laurel { flex-shrink: 0; }
 .rank-emblem { display: block; color: var(--ink); }
 .emblem { display: block; }
 .rank-emblem.is-cut { animation: emblem-cut 1200ms cubic-bezier(.3, 0, .1, 1); }
 @keyframes emblem-cut { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 .laurel { display: flex; color: var(--ink); }
 .laurel svg { display: block; }
+.laurel .small { align-self: center; }
 /* Leaves sit close in the status bar so they stay left of the axis. */
 .status-rank .laurel svg + svg { margin-left: calc(-1 * var(--space-3) + var(--space-1)); }
 
@@ -282,3 +288,4 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
 .hall-ranks li .label { color: var(--ink-muted); }
 .hall-ranks li.is-earned { color: var(--ink); }
 .hall-ranks li.is-earned .label { color: var(--ink); }
+.hall-ranks .emblem { flex-shrink: 0; }
