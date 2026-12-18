@@ -90,6 +90,8 @@ html, body {
 @keyframes emblem-cut { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 .laurel { display: flex; color: var(--ink); }
 .laurel svg { display: block; }
+/* Leaves sit close in the status bar so they stay left of the axis. */
+.status-rank .laurel svg + svg { margin-left: calc(-1 * var(--space-3) + var(--space-1)); }
 
 .xp {
   display: block;
@@ -192,3 +194,91 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
   html, body, .today, .xp-fill { transition: none; }
   .rank-emblem.is-cut { animation: none; }
 }
+
+/* Trends: plain sentences, then small hand-drawn charts. */
+.trends { display: grid; gap: var(--space-5); align-content: start; }
+.trends section { display: grid; gap: var(--space-2); }
+.trends h2 { margin: 0; }
+.trends p { margin: 0; }
+.trends ul, .trends ol { margin: 0; padding: 0; list-style: none; }
+.trends .note { color: var(--ink-muted); }
+.trends section > ul, .trends section > ol { margin-top: var(--space-2); }
+.insights { display: grid; gap: var(--space-2); }
+.trends-empty { margin: 0; }
+
+.spark-mark { display: block; width: var(--sigil-small); height: var(--sigil-small); }
+.spark-mark svg { display: block; }
+.gold-mark {
+  display: block;
+  width: var(--space-3);
+  height: var(--space-3);
+  margin: var(--space-1);
+  background: var(--gold);
+}
+
+.spark-rows { display: grid; gap: var(--space-3); }
+.spark-row {
+  display: grid;
+  grid-template-columns: var(--sigil-small) calc(var(--space-6) + var(--space-3)) 1fr auto;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+.spark { display: block; width: 100%; height: var(--space-5); overflow: visible; }
+.spark-base { stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.spark-last { min-width: calc(var(--space-5) + var(--space-1)); }
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--seam);
+}
+.weekdays li { display: grid; justify-items: center; gap: var(--space-1); }
+.weekday-bar {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+.weekday-bar i { display: block; width: 100%; background: var(--coal); }
+
+.win-rows, .deed-wins { display: grid; gap: var(--space-3); }
+.win-rows li {
+  display: grid;
+  grid-template-columns: var(--sigil-small) 1fr auto;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+.deed-wins > li {
+  display: grid;
+  grid-template-columns: var(--sigil-small) 1fr;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+.deed-wins .deeds { grid-column: 2; display: grid; gap: var(--space-1); }
+.deeds li { display: flex; justify-content: space-between; }
+
+/* Hall: every rank emblem, earned in ink, the rest as coal. */
+.hall { display: grid; gap: var(--space-4); align-content: start; }
+.hall-prestige { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.laurel { flex-wrap: wrap; }
+.hall-ranks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hall-ranks li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--coal);
+}
+.hall-ranks li .label { color: var(--ink-muted); }
+.hall-ranks li.is-earned { color: var(--ink); }
+.hall-ranks li.is-earned .label { color: var(--ink); }

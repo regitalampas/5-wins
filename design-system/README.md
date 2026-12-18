@@ -62,6 +62,14 @@ Solid silhouettes on a 48px grid with details cut out of them, after Greek black
 - The five symbols are the whole set. For anything else use a word, or a day mark for history.
 - In code use `Sigil`, which takes its color from the text. The SVG files under `assets/Sigils` are marble and only work on `ground`, `ground-deep` and `coal`.
 
+## Ranks
+
+Rank emblems are the only badges. There is one per rank, ten in all, drawn like the symbols: solid black-figure silhouettes on the 48px grid with details cut out.
+
+- They appear in two places only: the status bar and the Hall.
+- Earned, an emblem is `ink`. Not yet earned, it is a `coal` silhouette.
+- A rank-up cuts the new emblem in over 1200ms. Nothing else happens.
+
 ## The figure
 
 One small robed figure seen from behind, never larger than a fifth of the stair. No face, no name, no armor, no gestures. It is you, so it only moves when you log something.
@@ -83,6 +91,7 @@ Use a word only where a picture can't do the job. Short, plain, second person.
 - A deed is what you would tell a friend: "Run", "Call grandma". Not "Complete cardio session".
 - An unfinished day gets no comment. The coal steps already say it.
 - No quotes, pep talk, streak warnings or exclamation marks.
+- The streak shows as a number. It looks cracked when it is on the line and has pips while it recharges. It never gets a text warning.
 
 ## Focus and touch
 

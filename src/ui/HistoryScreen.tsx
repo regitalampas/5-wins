@@ -5,6 +5,8 @@ import {
   firstMonth, monthCounts, monthDays, monthLength, monthName, monthOf, monthOffset, shiftMonth,
   type MonthKey,
 } from './monthView';
+import { TrendsView } from './TrendsView';
+import { HallView } from './HallView';
 
 export type HistoryTab = 'month' | 'pillars' | 'trends' | 'hall';
 
@@ -130,6 +132,10 @@ export function HistoryScreen(props: HistoryScreenProps) {
         {nav}
       </div>
     );
+  } else if (tab === 'trends') {
+    panel = <TrendsView log={log} today={today} rankNames={props.settings.rankNames} />;
+  } else {
+    panel = <HallView log={log} today={today} rankNames={props.settings.rankNames} />;
   }
 
   return (
