@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Five daily wins, a private PWA",
   "scripts": {
-    "test": "vitest run",
+    "test": "TZ=America/New_York vitest run",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
