@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FW } from '../fivewins';
-import { addDays, dayKey, localIso, orderOf, weekday } from '../domain/days';
+import { addDays, localIso, orderOf, weekday } from '../domain/days';
 import { currentStreak } from '../domain/streak';
 import { levelFromXp, totalXp } from '../domain/xp';
 import { WINS, type DayKey, type Entry, type Log, type Settings, type WinId } from '../domain/types';
 import { StatusBar } from './StatusBar';
 
 export interface TodayScreenProps {
+  /** The day on screen. */
   dayKey: DayKey;
+  /** The real today, which streak and XP describe. */
+  today: DayKey;
   entries: Entry[];
   settings: Settings;
   log: Log;
@@ -34,7 +37,7 @@ export function TodayScreen(props: TodayScreenProps) {
   const was = useRef<WinId | null>(null);
 
   // Streak and XP always describe the real today, also while a past day is open.
-  const today = props.editing ? dayKey(new Date(), settings.dayStartHour) : props.dayKey;
+  const { today } = props;
   const streak = useMemo(() => currentStreak(log, today), [log, today]);
   const level = useMemo(() => levelFromXp(totalXp(log, today)), [log, today]);
   const yesterday = orderOf(log[addDays(today, -1)] ?? []);
@@ -56,9 +59,9 @@ export function TodayScreen(props: TodayScreenProps) {
   const logged = open ? entries.find((x) => x.win === open) : undefined;
 
   function log1(win: WinId, deed: string) {
-    if (!entries.some((x) => x.win === win)) {
-      props.onLog({ win, deed, at: localIso(new Date()), ...(props.editing ? { edited: true } : {}) });
-    }
+    // A win already logged that day is ignored by logWin. Checking `entries` here
+    // would test the day on screen, which may be stale just after the boundary.
+    props.onLog({ win, deed, at: localIso(new Date()), ...(props.editing ? { edited: true } : {}) });
     setOpen(null);
   }
 

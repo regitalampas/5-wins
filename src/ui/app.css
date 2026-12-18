@@ -133,6 +133,61 @@ button.back:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px
   color: var(--ink);
 }
 
+/* History: the month and the pillars, under plain word tabs. */
+.history {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  height: 100%;
+  overflow-y: auto;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background: var(--ground);
+  color: var(--ink);
+}
+.history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  /* Word buttons carry their own side padding; pull them back to the margin. */
+  padding: var(--space-2) calc(var(--space-4) - var(--space-2)) 0;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--seam);
+  padding: 0 var(--space-4);
+}
+button.tab {
+  appearance: none;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  min-height: var(--target-min);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink-muted);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.tab[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom: 3px solid var(--ink);
+}
+button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.history-panel { padding: var(--space-5) var(--space-4) var(--space-4); }
+.history-month,
+.history-pillars { display: grid; gap: var(--space-5); align-content: start; }
+.history-pillars h2 { margin: 0; }
+/* Pillars take the height the screen leaves them. */
+.history-pillars { --ph: clamp(160px, calc(100dvh - 440px), 420px); }
+
+.month-nav { display: flex; justify-content: space-between; align-items: center; }
+.month-nav > :first-child { margin-left: calc(-1 * var(--space-2)); }
+.month-nav > :last-child { margin-right: calc(-1 * var(--space-2)); }
+
 @media (prefers-reduced-motion: reduce) {
   html, body, .today, .xp-fill { transition: none; }
   .rank-emblem.is-cut { animation: none; }

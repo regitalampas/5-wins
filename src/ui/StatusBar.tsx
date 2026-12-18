@@ -33,8 +33,10 @@ export function StatusBar(props: StatusBarProps) {
   }, [level]);
 
   const label = rankLabel(level, props.rankNames);
-  const streakLabel =
-    `Streak ${streak.count}` + (streak.status === 'onTheLine' ? ', on the line' : '');
+  const streakLabel = `Streak ${streak.count}` + (
+    streak.status === 'onTheLine' ? ', on the line'
+      : streak.status === 'recharging' ? `, recharging ${streak.recharge} of 3`
+        : '');
 
   return (
     <header className="status">

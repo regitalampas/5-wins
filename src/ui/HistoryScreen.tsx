@@ -1,0 +1,163 @@
+import React, { useRef, useState } from 'react';
+import { FW } from '../fivewins';
+import type { DayKey, Log, Settings } from '../domain/types';
+import {
+  firstMonth, monthCounts, monthDays, monthLength, monthName, monthOf, monthOffset, shiftMonth,
+  type MonthKey,
+} from './monthView';
+
+export type HistoryTab = 'month' | 'pillars' | 'trends' | 'hall';
+
+export interface HistoryScreenProps {
+  log: Log;
+  today: DayKey;
+  settings: Settings;
+  tab: HistoryTab;
+  onTab(t: HistoryTab): void;
+  onEditDay(k: DayKey): void;
+  onBack(): void;
+  onSettings(): void;
+}
+
+const TABS: { id: HistoryTab; name: string }[] = [
+  { id: 'month', name: 'Month' },
+  { id: 'pillars', name: 'Pillars' },
+  { id: 'trends', name: 'Trends' },
+  { id: 'hall', name: 'Hall' },
+];
+
+// The month on show survives a trip into a past day and back, and resets when
+// history is left for Today.
+let remembered: MonthKey | null = null;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export function HistoryScreen(props: HistoryScreenProps) {
+  const { log, today, tab } = props;
+  const current = monthOf(today);
+  const first = firstMonth(log, today);
+  const [picked, setPicked] = useState<MonthKey>(() => remembered ?? current);
+  const shown = picked > current ? current : picked < first ? first : picked;
+  const tabs = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+
+  const canPrev = shown > first;
+  const canNext = shown < current;
+  const show = (m: MonthKey) => { remembered = m; setPicked(m); };
+  const back = () => { remembered = null; props.onBack(); };
+
+  function openDay(n: number) {
+    const k = `${shown}-${pad(n)}`;
+    if (k > today) return;
+    if (k === today) back();
+    else { remembered = shown; props.onEditDay(k); }
+  }
+
+  function onTabKey(e: React.KeyboardEvent) {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const i = (TABS.findIndex((t) => t.id === tab) + step + TABS.length) % TABS.length;
+    props.onTab(TABS[i].id);
+    tabs.current?.querySelectorAll<HTMLElement>('[role="tab"]')[i]?.focus();
+  }
+
+  // A sideways swipe over the month or the pillars moves a month.
+  const swipe = {
+    onTouchStart(e: React.TouchEvent) {
+      const t = e.touches[0];
+      touch.current = { x: t.clientX, y: t.clientY };
+    },
+    onTouchEnd(e: React.TouchEvent) {
+      const s = touch.current;
+      touch.current = null;
+      if (!s) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - s.x;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(t.clientY - s.y)) return;
+      if (dx > 0 && canPrev) show(shiftMonth(shown, -1));
+      if (dx < 0 && canNext) show(shiftMonth(shown, 1));
+    },
+  };
+
+  const name = monthName(shown, today);
+  const nav = (
+    <nav className="month-nav" aria-label="Months">
+      {canPrev ? (
+        <button
+          type="button"
+          className="back label"
+          aria-label={`Previous month, ${monthName(shiftMonth(shown, -1), today)}`}
+          onClick={() => show(shiftMonth(shown, -1))}
+        >
+          ← {monthName(shiftMonth(shown, -1), today)}
+        </button>
+      ) : <span />}
+      {canNext ? (
+        <button
+          type="button"
+          className="back label"
+          aria-label={`Next month, ${monthName(shiftMonth(shown, 1), today)}`}
+          onClick={() => show(shiftMonth(shown, 1))}
+        >
+          {monthName(shiftMonth(shown, 1), today)} →
+        </button>
+      ) : <span />}
+    </nav>
+  );
+
+  let panel: React.ReactNode = null;
+  if (tab === 'month') {
+    panel = (
+      <div className="history-month" {...swipe}>
+        <FW.Month
+          name={name}
+          length={monthLength(shown)}
+          offset={monthOffset(shown)}
+          today={shown === current ? Number(today.slice(8)) : undefined}
+          days={monthDays(log, shown, today)}
+          onDay={openDay}
+        />
+        {nav}
+      </div>
+    );
+  } else if (tab === 'pillars') {
+    const { counts, days } = monthCounts(log, shown, today);
+    panel = (
+      <div className="history-pillars" {...swipe}>
+        <h2 className="title">{name}</h2>
+        <FW.Pillars counts={counts} days={days} label={`Wins in ${name}, out of ${days} days`} />
+        {nav}
+      </div>
+    );
+  }
+
+  return (
+    <div className="history" data-theme="climb">
+      <header className="history-top">
+        <button type="button" className="back label" onClick={back}>Back</button>
+        <button type="button" className="back label" onClick={props.onSettings}>Settings</button>
+      </header>
+      <div ref={tabs} className="tabs" role="tablist" aria-label="History" onKeyDown={onTabKey}>
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            className="tab label"
+            aria-selected={t.id === tab}
+            aria-controls="history-panel"
+            tabIndex={t.id === tab ? 0 : -1}
+            onClick={() => props.onTab(t.id)}
+          >
+            {t.name}
+          </button>
+        ))}
+      </div>
+      <div id="history-panel" className="history-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {panel}
+      </div>
+    </div>
+  );
+}
