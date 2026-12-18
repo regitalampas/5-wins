@@ -33,7 +33,7 @@
   --glow: #ff7a2e;
   --light: #fff0cc;
   --line: #c2656a;
-  --focus: {ink};
+  --focus: var(--ink);
   --focus-inset: #fff8ec;
   --font-display: "Commissioner Flare", "Commissioner", "Gill Sans", sans-serif;
   --font-text: "Commissioner", "Gill Sans", system-ui, sans-serif;
@@ -72,7 +72,7 @@
   --glow: #ffd477;
   --light: #fff6df;
   --line: #7a3d0e;
-  --focus: {ink};
+  --focus: var(--ink);
   --focus-inset: #f5c665;
 }
 
