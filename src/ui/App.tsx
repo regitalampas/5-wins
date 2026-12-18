@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { dayKey, isGold, logWin, undoWin } from '../domain/days';
 import type { DayKey, Entry, Log, Settings, WinId } from '../domain/types';
-import { loadState, saveDay } from '../storage/db';
+import { loadState, requestPersist, saveDay } from '../storage/db';
 import { HistoryScreen, type HistoryTab } from './HistoryScreen';
+import { SettingsScreen } from './SettingsScreen';
 import { TodayScreen } from './TodayScreen';
 
 export type Screen = 'today' | 'history' | 'settings' | { edit: DayKey };
@@ -28,6 +29,8 @@ export function App() {
   const logRef = useRef<Log>({});
 
   useEffect(() => {
+    // Ask the browser to keep this data once per app start.
+    void requestPersist();
     loadState().then(({ log, settings }) => {
       logRef.current = log;
       setToday(dayKey(new Date(), settings.dayStartHour));
@@ -94,12 +97,22 @@ export function App() {
   }
 
   if (screen === 'settings') {
-    // Placeholder until Settings (Task 10) exists.
     return (
       <div className="app">
-        <div className="placeholder" data-theme="climb">
-          <button type="button" className="back label" onClick={() => go('history')}>Back</button>
-        </div>
+        <SettingsScreen
+          settings={settings}
+          today={today}
+          onSaved={(next) => {
+            setState((s) => s && { ...s, settings: next });
+            setToday(dayKey(new Date(), next.dayStartHour));
+          }}
+          onImported={({ log: l, settings: next }) => {
+            logRef.current = l;
+            setState((s) => s && { ...s, log: l, settings: next });
+            setToday(dayKey(new Date(), next.dayStartHour));
+          }}
+          onBack={() => go('history')}
+        />
       </div>
     );
   }
