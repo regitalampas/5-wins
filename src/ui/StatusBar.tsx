@@ -1,0 +1,84 @@
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { FW } from '../fivewins';
+import type { currentStreak } from '../domain/streak';
+import { rankLabel, type Level } from '../domain/xp';
+import type { WinId } from '../domain/types';
+import { Emblem, Laurel } from './emblems';
+
+export interface StatusBarProps {
+  streak: ReturnType<typeof currentStreak>;
+  level: Level;
+  rankNames: string[];
+  yesterday: WinId[];
+  onOpenHistory(): void;
+  /** Short date, such as "Sat 19". */
+  date: string;
+  /** When set (editing a past day), a back control replaces the day mark. */
+  onBack?(): void;
+}
+
+const above = (a: Level, b: Level) =>
+  a.prestige > b.prestige || (a.prestige === b.prestige && a.index > b.index);
+
+export function StatusBar(props: StatusBarProps) {
+  const { streak, level } = props;
+
+  // Rank-up: cut the new emblem in when the level rises since the last render.
+  // The first render (app load, coming back from another screen) never animates.
+  const prev = useRef<Level | null>(null);
+  const [cuts, setCuts] = useState(0);
+  useLayoutEffect(() => {
+    if (prev.current && above(level, prev.current)) setCuts((n) => n + 1);
+    prev.current = level;
+  }, [level]);
+
+  const label = rankLabel(level, props.rankNames);
+  const streakLabel =
+    `Streak ${streak.count}` + (streak.status === 'onTheLine' ? ', on the line' : '');
+
+  return (
+    <header className="status">
+      <div className="status-top">
+        <time className="heading">{props.date}</time>
+        <div className="status-right">
+          <span className={'streak streak-' + streak.status} role="img" aria-label={streakLabel}>
+            <span className="streak-n heading" aria-hidden>{streak.count}</span>
+            {streak.status === 'recharging' ? (
+              <span className="pips" aria-hidden>
+                {[0, 1, 2].map((i) => (
+                  <i key={i} className={i < streak.recharge ? 'is-on' : undefined} />
+                ))}
+              </span>
+            ) : null}
+          </span>
+          {props.onBack ? (
+            <button type="button" className="back label" onClick={props.onBack}>Back</button>
+          ) : (
+            <button type="button" className="fw-iconbtn" aria-label="History" onClick={props.onOpenHistory}>
+              <FW.DayMark order={props.yesterday} size={32} />
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="status-rank">
+        <span key={cuts} className={cuts ? 'rank-emblem is-cut' : 'rank-emblem'}>
+          <Emblem rank={level.rank} size={24} />
+        </span>
+        <span className="rank-name">
+          <span className="small">{label}</span>
+          <Laurel count={level.prestige} />
+        </span>
+        <span
+          className="xp"
+          role="progressbar"
+          aria-label="Progress to the next division"
+          aria-valuemin={0}
+          aria-valuemax={level.size}
+          aria-valuenow={level.into}
+        >
+          <span className="xp-fill" style={{ transform: `scaleX(${level.into / level.size})` }} />
+        </span>
+      </div>
+    </header>
+  );
+}

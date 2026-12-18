@@ -1,0 +1,139 @@
+/* App screens. Every color, size and gap comes from design-system/tokens.css. */
+
+html, body {
+  background: var(--ground);
+  transition: background-color 1200ms;
+}
+
+/* Phone width on a phone; a centered phone-width column on a laptop. */
+.app {
+  height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+}
+
+/* Today: mirrors the design system's Today layout with the status bar as its header. */
+.today {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  min-height: 600px;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background: var(--ground);
+  color: var(--ink);
+  transition: background-color 1200ms;
+}
+.today > .fw-ascent { min-height: 0; padding: 0 var(--space-3); }
+.today > .fw-dock { position: relative; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}
+
+/* Status bar */
+.status {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) 0;
+}
+.status-top { display: flex; justify-content: space-between; align-items: center; }
+.status-right { display: flex; align-items: center; gap: var(--space-2); }
+
+.streak { position: relative; display: grid; justify-items: end; }
+.streak-n { display: block; }
+.streak-onTheLine .streak-n {
+  opacity: 0.55;
+  /* A clean cut through the number, like a cracked tablet. */
+  -webkit-mask-image: linear-gradient(112deg, black 47%, transparent 47%, transparent 54%, black 54%);
+  mask-image: linear-gradient(112deg, black 47%, transparent 47%, transparent 54%, black 54%);
+}
+.pips {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  display: flex;
+  gap: var(--seam);
+}
+.pips i {
+  display: block;
+  width: var(--space-2);
+  height: var(--space-1);
+  /* Not coal: in gold, coal and ink are the same color. */
+  background: var(--line);
+}
+.pips i.is-on { background: var(--ink); }
+
+/* Rank row: emblem, then the rank label over a short XP bar. Kept left of the
+   centered axis, which belongs to the figure, stair and light alone. */
+.status-rank {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+.status-rank .rank-emblem { grid-row: span 2; }
+.rank-name { display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.rank-emblem { display: block; color: var(--ink); }
+.emblem { display: block; }
+.rank-emblem.is-cut { animation: emblem-cut 1200ms cubic-bezier(.3, 0, .1, 1); }
+@keyframes emblem-cut { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+.laurel { display: flex; color: var(--ink); }
+.laurel svg { display: block; }
+
+.xp {
+  display: block;
+  width: calc(var(--space-6) + var(--space-3));
+  height: var(--space-1);
+  background: var(--line);
+  overflow: hidden;
+}
+.xp-fill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transition: transform 480ms cubic-bezier(.3, 0, .1, 1);
+}
+
+/* Words as controls (no icons beyond sigils). */
+button.back {
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-cut);
+  margin: 0;
+  padding: 0 var(--space-2);
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  -webkit-tap-highlight-color: transparent;
+}
+button.back:hover { text-decoration-thickness: 3px; }
+button.back:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.placeholder {
+  height: 100%;
+  padding: var(--space-4);
+  background: var(--ground);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body, .today, .xp-fill { transition: none; }
+  .rank-emblem.is-cut { animation: none; }
+}

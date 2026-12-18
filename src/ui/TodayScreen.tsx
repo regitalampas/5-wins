@@ -1,0 +1,104 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FW } from '../fivewins';
+import { addDays, dayKey, localIso, orderOf, weekday } from '../domain/days';
+import { currentStreak } from '../domain/streak';
+import { levelFromXp, totalXp } from '../domain/xp';
+import { WINS, type DayKey, type Entry, type Log, type Settings, type WinId } from '../domain/types';
+import { StatusBar } from './StatusBar';
+
+export interface TodayScreenProps {
+  dayKey: DayKey;
+  entries: Entry[];
+  settings: Settings;
+  log: Log;
+  editing?: boolean;
+  onLog(e: Entry): void;
+  onUndo(w: WinId): void;
+  onOpenHistory(): void;
+  onBack?(): void;
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** "Sat 19" */
+export function shortDate(key: DayKey): string {
+  return `${WEEKDAYS[weekday(key)]} ${Number(key.slice(8))}`;
+}
+
+export function TodayScreen(props: TodayScreenProps) {
+  const { entries, settings, log } = props;
+  const order = orderOf(entries);
+  const gold = order.length === 5;
+  const [open, setOpen] = useState<WinId | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const was = useRef<WinId | null>(null);
+
+  // Streak and XP always describe the real today, also while a past day is open.
+  const today = props.editing ? dayKey(new Date(), settings.dayStartHour) : props.dayKey;
+  const streak = useMemo(() => currentStreak(log, today), [log, today]);
+  const level = useMemo(() => levelFromXp(totalXp(log, today)), [log, today]);
+  const yesterday = orderOf(log[addDays(today, -1)] ?? []);
+
+  // Focus the first deed when a sheet opens; give focus back to its slab when it closes.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    if (open) {
+      was.current = open;
+      el.querySelector<HTMLElement>('.fw-deed')?.focus({ preventScroll: true });
+    } else if (was.current) {
+      const slab = el.querySelectorAll<HTMLElement>('.fw-slabbtn')[WINS.indexOf(was.current)];
+      was.current = null;
+      slab?.focus({ preventScroll: true });
+    }
+  }, [open]);
+
+  const logged = open ? entries.find((x) => x.win === open) : undefined;
+
+  function log1(win: WinId, deed: string) {
+    if (!entries.some((x) => x.win === win)) {
+      props.onLog({ win, deed, at: localIso(new Date()), ...(props.editing ? { edited: true } : {}) });
+    }
+    setOpen(null);
+  }
+
+  function undo(win: WinId) {
+    props.onUndo(win);
+    setOpen(null);
+  }
+
+  return (
+    <div ref={root} className="today" data-theme={gold ? 'gold' : 'climb'}>
+      <StatusBar
+        date={shortDate(props.dayKey)}
+        streak={streak}
+        level={level}
+        rankNames={settings.rankNames}
+        yesterday={yesterday}
+        onOpenHistory={props.onOpenHistory}
+        onBack={props.editing ? props.onBack : undefined}
+      />
+      <FW.Ascent order={order} />
+      <FW.WinDock done={order} onPress={setOpen} />
+      <p className="sr-only" aria-live="polite">
+        {gold ? 'Five wins. Gold day.' : `${order.length} of 5 wins`}
+      </p>
+      {open ? (
+        <div
+          className="fw-scrim"
+          onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}
+          onKeyDown={(e) => { if (e.key === 'Escape') setOpen(null); }}
+        >
+          <FW.DeedSheet
+            key={open}
+            win={open}
+            deeds={settings.deeds[open]}
+            logged={logged ? logged.deed : null}
+            onLog={log1}
+            onUndo={undo}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}

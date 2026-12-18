@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addDays, dayKey, daysBetween, isGold, logWin, orderOf, undoWin, weekday } from '../src/domain/days';
+import { addDays, dayKey, daysBetween, isGold, localIso, logWin, orderOf, undoWin, weekday } from '../src/domain/days';
 import { WINS, type Entry, type Log, type WinId } from '../src/domain/types';
 
 const e = (w: WinId): Entry => ({ win: w, deed: 'x', at: '2026-12-19T08:00:00' });
@@ -47,4 +47,8 @@ test('isGold needs all five distinct wins', () => {
   expect(isGold(WINS.map(e))).toBe(true);
   expect(isGold(undefined)).toBe(false);
   expect(isGold([e('mental'), e('mental'), e('mental'), e('mental'), e('mental')])).toBe(false);
+});
+test('localIso is local wall time without a zone', () => {
+  expect(localIso(new Date(2026, 11, 19, 7, 40, 5))).toBe('2026-12-19T07:40:05');
+  expect(localIso(new Date(2027, 0, 2, 0, 0, 0))).toBe('2027-01-02T00:00:00');
 });

@@ -14,6 +14,12 @@ export function dayKey(at: Date, dayStartHour: number): DayKey {
   return fmt(date);
 }
 
+/** Local wall time as `YYYY-MM-DDTHH:MM:SS`, no zone. */
+export function localIso(at: Date): string {
+  const date = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
+  return `${date}T${pad(at.getHours())}:${pad(at.getMinutes())}:${pad(at.getSeconds())}`;
+}
+
 export function addDays(key: DayKey, n: number): DayKey {
   return fmt(new Date(parse(key) + n * 86_400_000));
 }
