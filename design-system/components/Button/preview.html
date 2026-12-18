@@ -1,0 +1,9 @@
+<!-- @dsCard group="Controls" height=104 width=660 -->
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}#root{box-sizing:border-box;min-height:104px;background:var(--ground);color:var(--ink)}#root{display:grid;grid-template-columns:repeat(3,180px);gap:var(--space-4);padding:var(--space-4)}</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,F=window.FiveWins;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment,null,h(F.Button,null,'Log win'),h(F.Button,{quiet:true},'Undo win'),h(F.Button,{disabled:true},'Log win')));
+</script>

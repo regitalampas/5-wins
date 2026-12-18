@@ -1,0 +1,9 @@
+<!-- @dsCard group="Foundations" height=168 width=800 -->
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}#root{box-sizing:border-box;min-height:168px;background:var(--ground);color:var(--ink)}#root{display:grid;grid-template-columns:repeat(5,1fr);height:168px;background:var(--coal)}#root>div{display:grid;place-items:center;align-content:center;gap:10px;color:var(--ink);grid-template-columns:auto auto;justify-content:center}#root i{display:block}#root span{grid-column:1/-1}</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,F=window.FiveWins;
+ReactDOM.createRoot(document.getElementById('root')).render(F.WINS.map(function(w){return h('div',{key:w.id},h('i',{style:{color:'var(--win-'+w.id+')'}},h(F.Sigil,{win:w.id,size:72})),h('i',null,h(F.Sigil,{win:w.id,size:24})),h('span',{className:'small'},w.name))}));
+</script>

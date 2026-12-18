@@ -1,0 +1,29 @@
+{
+  "name": "5-wins",
+  "version": "1.0.0",
+  "description": "Five daily wins, a private PWA",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/regitalampas/5-wins.git"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "fake-indexeddb": "^6.2.9",
+    "idb-keyval": "^6.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
+    "vite-plugin-static-copy": "^4.1.1",
+    "vitest": "^4.1.12"
+  }
+}

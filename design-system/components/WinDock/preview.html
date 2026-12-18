@@ -1,0 +1,15 @@
+<!-- @dsCard group="Logging" height=280 -->
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}#root{box-sizing:border-box;min-height:280px;background:var(--ground);color:var(--ink)}#root{display:grid;gap:var(--space-4);padding:var(--space-4) 0;align-content:start}#root>*{width:420px;margin-left:var(--space-4)}</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,F=window.FiveWins;
+function Demo(){
+  var s=React.useState(['physical','spiritual']),d=s[0];
+  return h(React.Fragment,null,
+    h(F.WinDock,{done:d,onPress:function(id){s[1](d.indexOf(id)<0?d.concat(id):d.filter(function(x){return x!==id}))}}),
+    h(F.WinDock,{done:['mental'],names:true,onPress:function(){}}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>

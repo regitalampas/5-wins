@@ -1,0 +1,104 @@
+/* 5-wins components. Every color, size and gap comes from tokens.css. */
+.fw-sigil,.fw-mark{display:block;flex:none}
+:where([class^="fw-"],[class*=" fw-"]),:where([class^="fw-"]) *{box-sizing:border-box}
+.fw-sheet ul,.fw-pillars{list-style:none;margin:0;padding:0}
+.fw-month h2,.fw-month p,.fw-sheet h2{margin:0}
+button[class*="fw-"]{appearance:none;border:0;border-radius:var(--radius-cut);margin:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button[class*="fw-"]:focus-visible,.fw-field input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* Ascent */
+.fw-ascent{display:block;width:100%;height:100%;overflow:visible}
+.fw-slab{transform-origin:180px 0;transition:transform 900ms cubic-bezier(.2,.8,.2,1)}
+.fw-slab-core{fill:var(--light)}
+.fw-halo-0{stop-color:var(--glow);stop-opacity:0}
+.fw-halo-1{stop-color:var(--glow);stop-opacity:.95}
+.fw-stop-a{stop-color:var(--coal);stop-opacity:0}
+.fw-stop-b{stop-color:var(--coal);stop-opacity:.94}
+.fw-shade{opacity:0;transition:opacity 480ms}
+.is-lit>.fw-shade{opacity:1}
+.fw-riser{fill:var(--coal)}
+.fw-tread{fill:var(--coal)}
+.fw-tread-sheen{fill:var(--light);opacity:.2}
+.fw-star{fill:var(--light)}
+.fw-rise,.fw-tread-lit{fill:var(--w,var(--coal));opacity:0}
+.fw-rise{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%;transition:transform 480ms cubic-bezier(.3,0,.1,1),fill 900ms}
+.fw-tread-lit{transition:opacity 160ms 380ms,fill 900ms}
+.is-lit>.fw-rise{opacity:1;transform:none}
+.is-lit>.fw-tread-lit{opacity:1}
+.is-lit>.fw-tread-sheen{opacity:.28}
+[data-theme="gold"] .is-lit>.fw-tread-lit{fill:var(--on-win)}
+[data-theme="gold"] .is-lit>.fw-tread-sheen{opacity:0}
+.fw-figure{fill:var(--ink);transition:transform 800ms cubic-bezier(.4,0,.1,1) 200ms,fill 900ms}
+.fw-fold{fill:none;stroke:var(--coal);stroke-width:.9;opacity:.55}
+[data-theme="gold"] .fw-fold{stroke:var(--light)}
+
+/* Dock */
+.fw-dock{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--seam)}
+.fw-slabbtn{position:relative;height:var(--slab);min-width:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2);align-items:center;justify-content:center;background:var(--coal);overflow:hidden}
+.fw-slabbtn .fw-sigil{position:relative;color:var(--stone);width:var(--sigil-dock);height:var(--sigil-dock);max-width:62%;transition:color 240ms 160ms}
+.fw-slabbtn .small{position:relative;color:var(--focus-inset)}
+.fw-slabbtn::before{content:"";position:absolute;inset:0;background:var(--w);transform:scaleY(0);transform-origin:50% 100%;transition:transform 480ms cubic-bezier(.3,0,.1,1),background-color 900ms}
+.fw-slabbtn.is-done::before{transform:none}
+.fw-slabbtn:active::before{transform:scaleY(.12)}
+.fw-slabbtn.is-done:active::before{transform:scaleY(.94)}
+.fw-slabbtn.is-done .fw-sigil,.fw-slabbtn.is-done .small{color:var(--on-win)}
+button.fw-slabbtn:focus-visible{outline:3px solid var(--focus-inset);outline-offset:-7px}
+button.fw-slabbtn.is-done:focus-visible{outline-color:var(--on-win)}
+
+/* Day mark and month */
+.fw-mark rect{fill:var(--coal)}
+.fw-mark.is-gold rect{fill:var(--gold)}
+.fw-mark-dot{fill:var(--ink-muted)}
+.fw-month{color:var(--ink);display:grid;gap:var(--space-4)}
+.fw-month header{display:flex;justify-content:space-between;align-items:center}
+.fw-goldcount{display:flex;align-items:center;gap:var(--space-2);color:var(--gold)}
+.fw-days{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--space-2) 0}
+button.fw-day{background:none;padding:0;min-height:44px;display:flex;align-items:center;justify-content:center;position:relative}
+button.fw-day:disabled{cursor:default}
+.fw-day.is-today::after{content:"";position:absolute;bottom:0;width:30px;height:3px;background:var(--ink)}
+
+/* Pillars */
+.fw-pillars{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-3);color:var(--ink)}
+.fw-pillars li{display:grid;justify-items:center;gap:var(--space-2)}
+.fw-shaft{width:100%;height:var(--ph,260px);background:var(--coal);display:flex;align-items:flex-end}
+.fw-blood{width:100%;background:var(--w);transition:height 700ms cubic-bezier(.3,0,.1,1)}
+
+/* Button and field */
+.fw-btn{min-height:var(--control);padding:0 var(--space-4);width:100%}
+button.fw-btn{background:var(--ink);color:var(--on-ink)}
+button.fw-btn:hover{background:var(--light)}
+[data-theme="gold"] button.fw-btn:hover{background:var(--win-physical)}
+button.fw-btn:active{transform:translateY(2px)}
+button.fw-btn:disabled{background:none;color:var(--ink-muted);box-shadow:inset 0 0 0 1px var(--line);cursor:not-allowed;transform:none}
+button.fw-btn.is-quiet,button.fw-btn.is-quiet:hover{background:none;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+button.fw-btn.is-quiet:hover{text-decoration-thickness:3px}
+.fw-field{display:grid;gap:var(--space-1);color:var(--ink)}
+.fw-field label{color:var(--ink-muted)}
+.fw-field input{width:100%;height:var(--control);padding:0;border:0;border-bottom:2px solid var(--line);border-radius:var(--radius-cut);background:none;color:var(--ink);caret-color:var(--w,var(--ink))}
+.fw-field input::placeholder{color:var(--ink-muted);opacity:1}
+.fw-field input:focus{outline:none;border-bottom-color:var(--ink)}
+
+/* Deed sheet */
+.fw-sheet{background:var(--ground-deep);color:var(--ink);padding:var(--space-5) var(--space-4) var(--space-4);display:grid;gap:var(--space-4)}
+.fw-sheet header{display:flex;align-items:flex-end;justify-content:space-between;flex-direction:row-reverse}
+.fw-sheet header .fw-sigil{color:var(--w)}
+.fw-sheet li{border-top:1px solid var(--line)}
+button.fw-deed{display:block;width:calc(100% + 2*var(--space-4));margin:0 calc(-1*var(--space-4));padding:0 var(--space-4);min-height:var(--control);background:none;text-align:left}
+button.fw-deed:hover{background:var(--ground)}
+button.fw-deed:active,button.fw-deed.is-done{background:var(--w);color:var(--on-win)}
+button.fw-deed:focus-visible{outline-offset:-5px}
+.fw-sheet form{display:grid;gap:var(--space-3)}
+
+/* Today */
+.fw-today{position:relative;display:grid;grid-template-rows:auto 1fr auto;width:100%;height:100%;min-height:600px;overflow:hidden;background:var(--ground);color:var(--ink);transition:background-color 1200ms}
+.fw-today>header{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:var(--space-4) var(--space-4) 0}
+.fw-today>.fw-ascent{min-height:0;padding:0 var(--space-3)}
+.fw-today>.fw-dock{position:relative}
+button.fw-iconbtn{background:none;width:var(--target-min);height:var(--target-min);padding:0;margin-right:-8px;display:grid;place-items:center}
+.fw-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.fw-scrim{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;background:rgba(16,7,8,.55)}
+.fw-scrim>.fw-sheet{width:100%;animation:fw-up 320ms cubic-bezier(.2,.8,.2,1)}
+@keyframes fw-up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){
+  [class^="fw-"],[class*=" fw-"],[class*="fw-"]::before{transition:none!important;animation:none!important}
+}

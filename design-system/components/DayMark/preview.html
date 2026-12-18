@@ -1,0 +1,9 @@
+<!-- @dsCard group="Climb" height=112 width=660 -->
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}#root{box-sizing:border-box;min-height:112px;background:var(--ground);color:var(--ink)}#root{display:flex;gap:var(--space-5);padding:28px var(--space-4);align-items:center}</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,F=window.FiveWins;
+ReactDOM.createRoot(document.getElementById('root')).render([[],['heart'],['mental','physical'],['spiritual','financial','mental'],['physical','heart','financial','spiritual'],['physical','mental','spiritual','financial','heart'],null].map(function(o,i){return h(F.DayMark,{key:i,order:o||[],future:!o,size:56,title:o?o.length+' of 5 wins':'Not yet'})}));
+</script>

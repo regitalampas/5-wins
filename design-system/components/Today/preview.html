@@ -1,0 +1,14 @@
+<!-- @dsCard group="Screens" height=760 width=1180 subtitle="Tap the first one: it works" -->
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}#root{box-sizing:border-box;min-height:760px;background:var(--ground);color:var(--ink)}#root{background:var(--ground-deep);display:grid;grid-template-columns:repeat(3,minmax(0,375px));justify-content:center;gap:var(--space-4);height:760px}#root>div{height:760px;min-width:0}.hist{background:var(--ground);padding:var(--space-4);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,F=window.FiveWins;
+var ids=['physical','mental','spiritual','financial','heart'];
+var month=[3,5,4,5,5,2,1,4,5,5,3,5,0,4,5,5,5,4,2].map(function(n,d){return ids.slice().sort(function(a,b){return ((ids.indexOf(a)+1)*(d+3)*7)%11-((ids.indexOf(b)+1)*(d+3)*7)%11}).slice(0,n)});
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment,null,
+  h('div',null,h(F.Today,{initial:['mental','physical']})),
+  h('div',{className:'hist'},h(F.Month,{name:'December',length:31,offset:2,today:19,days:month}),h(F.Pillars,{height:172,days:30,counts:{physical:24,mental:21,spiritual:17,financial:26,heart:11}})),
+  h('div',null,h(F.Today,{initial:['spiritual','physical','financial','heart','mental']}))));
+</script>

@@ -1,0 +1,118 @@
+/* 5-wins — generated from tokens.json */
+
+@font-face {
+  font-family: "Commissioner Flare";
+  src: url("fonts/CommissionerFlare.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Commissioner";
+  src: url("fonts/Commissioner.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root,
+[data-theme="climb"] {
+  --ground: #6b0a18;
+  --ground-deep: #48050f;
+  --coal: #100708;
+  --ink: #f5e8d4;
+  --ink-muted: #dda79c;
+  --on-ink: #48050f;
+  --stone: #a08a84;
+  --win-physical: #f23d20;
+  --win-mental: #5590e4;
+  --win-spiritual: #fff8ec;
+  --win-financial: #a3afbc;
+  --win-heart: #ea8ca4;
+  --on-win: #100708;
+  --gold: #f2b644;
+  --glow: #ff7a2e;
+  --light: #fff0cc;
+  --line: #c2656a;
+  --focus: {ink};
+  --focus-inset: #fff8ec;
+  --font-display: "Commissioner Flare", "Commissioner", "Gill Sans", sans-serif;
+  --font-text: "Commissioner", "Gill Sans", system-ui, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+  --radius-cut: 0px;
+  --radius-star: 9999px;
+  --slab: 104px;
+  --control: 56px;
+  --target-min: 48px;
+  --seam: 2px;
+  --sigil-dock: 44px;
+  --sigil-sheet: 88px;
+  --sigil-small: 24px;
+}
+
+[data-theme="gold"] {
+  --ground: #eaae3f;
+  --ground-deep: #d89a2b;
+  --coal: #2a0409;
+  --ink: #2a0409;
+  --ink-muted: #5a1a0c;
+  --on-ink: #f5c665;
+  --stone: #c58f3c;
+  --win-physical: #6b0a18;
+  --win-mental: #6b0a18;
+  --win-spiritual: #6b0a18;
+  --win-financial: #6b0a18;
+  --win-heart: #6b0a18;
+  --on-win: #f5c665;
+  --gold: #6b0a18;
+  --glow: #ffd477;
+  --light: #fff6df;
+  --line: #7a3d0e;
+  --focus: {ink};
+  --focus-inset: #f5c665;
+}
+
+.t-title,
+.title {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.t-heading,
+.heading {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.t-body,
+.body {
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 400;
+}
+
+.t-label,
+.label {
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.t-small,
+.small {
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+}

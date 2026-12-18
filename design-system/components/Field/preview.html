@@ -1,0 +1,9 @@
+<!-- @dsCard group="Controls" height=132 width=720 -->
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}#root{box-sizing:border-box;min-height:132px;background:var(--ground);color:var(--ink)}#root{display:grid;grid-template-columns:repeat(2,300px);gap:var(--space-5);padding:var(--space-4)}</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,F=window.FiveWins;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment,null,h(F.Field,{label:'Something else'}),h(F.Field,{label:'Something else',defaultValue:'Swam 20 laps'})));
+</script>

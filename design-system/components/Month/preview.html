@@ -1,0 +1,11 @@
+<!-- @dsCard group="Climb" height=370 -->
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}#root{box-sizing:border-box;min-height:370px;background:var(--ground);color:var(--ink)}#root{padding:var(--space-4)}#root>*{max-width:327px}</style>
+<div id="root"></div>
+<script>
+var h=React.createElement,F=window.FiveWins;
+var ids=['physical','mental','spiritual','financial','heart'];
+var month=[3,5,4,5,5,2,1,4,5,5,3,5,0,4,5,5,5,4,2].map(function(n,d){return ids.slice().sort(function(a,b){return ((ids.indexOf(a)+1)*(d+3)*7)%11-((ids.indexOf(b)+1)*(d+3)*7)%11}).slice(0,n)});
+ReactDOM.createRoot(document.getElementById('root')).render(h(F.Month,{name:'December',length:31,offset:2,today:19,days:month}));
+</script>
