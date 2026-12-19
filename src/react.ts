@@ -12,4 +12,4 @@ declare global {
 const R = window.React;
 export default R;
 export const createRoot = window.ReactDOM.createRoot;
-export const { useState, useEffect, useMemo, useRef, useCallback, useReducer, useLayoutEffect } = R;
+export const { useState, useEffect, useMemo, useRef, useCallback, useReducer, useLayoutEffect, useId } = R;

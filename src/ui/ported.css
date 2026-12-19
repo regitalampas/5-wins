@@ -64,3 +64,21 @@ button.fw-deed:focus-visible{outline-offset:-5px}
 .limb { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
 .cut { fill: none; stroke: var(--ground); stroke-linecap: round; stroke-linejoin: round; }
 .cutf { fill: var(--ground); }
+
+/* Beam pulse (spec part 4, from the beam mockup). Always on; Reduce Motion turns it off. */
+.fw-slab-glow, .fw-slab-core { transform-origin: 180px 0; }
+.fw-slab-glow { animation: fw-glow 3s ease-in-out infinite; }
+.fw-slab-core { animation: fw-core 3s ease-in-out infinite; }
+@keyframes fw-glow { 0%, 100% { opacity: .72; transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(1.1); } }
+@keyframes fw-core { 0%, 100% { opacity: .93; transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(1.03); } }
+.fw-band { opacity: 0; animation: fw-band 3.2s linear infinite; }
+@keyframes fw-band {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-560px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw-slab-glow, .fw-slab-core, .fw-band { animation: none; }
+  .fw-bands { display: none; }
+}

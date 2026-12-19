@@ -5,6 +5,7 @@ import { currentStreak } from '../domain/streak';
 import { levelFromXp, totalXp } from '../domain/xp';
 import { WINS, type DayKey, type Entry, type Log, type Settings, type WinId } from '../domain/types';
 import { StatusBar } from './StatusBar';
+import { Ascent } from './Ascent';
 
 export interface TodayScreenProps {
   /** The day on screen. */
@@ -82,7 +83,7 @@ export function TodayScreen(props: TodayScreenProps) {
         onOpenHistory={props.onOpenHistory}
         onBack={props.editing ? props.onBack : undefined}
       />
-      <FW.Ascent order={order} />
+      <Ascent order={order} rank={level.rank} />
       <FW.WinDock done={order} onPress={setOpen} />
       <p className="sr-only" aria-live="polite">
         {gold ? 'Five wins. Gold day.' : `${order.length} of 5 wins`}
