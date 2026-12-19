@@ -305,30 +305,66 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
 .deed-wins .deeds { grid-column: 2; display: grid; gap: var(--space-1); }
 .deeds li { display: flex; justify-content: space-between; }
 
-/* Hall: every rank emblem, earned in ink, the rest as coal. */
-.hall { display: grid; gap: var(--space-4); align-content: start; }
-.hall-prestige { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+/* Hall: a profile. You now, the ten rank looks, records. */
+.hall { display: grid; gap: var(--space-5); padding-bottom: var(--space-1); }
+.hall-sec { display: grid; gap: var(--space-3); }
+.hall-sec > h3 { margin: 0; color: var(--ink-muted); }
+.hall p { margin: 0; }
 .laurel { flex-wrap: wrap; }
-.hall-ranks {
+
+.hall-now { display: grid; justify-items: center; gap: var(--space-2); }
+.hall-now > svg { display: block; }
+.hall-now-rank { display: flex; align-items: center; gap: var(--space-2); color: var(--ink); }
+.hall-bar { width: 100%; height: var(--space-1); background: var(--line); margin-top: var(--space-2); }
+.hall-bar i { display: block; height: 100%; background: var(--ink); }
+.hall-bar-row { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.hall-bar-row .small { color: var(--ink-muted); text-align: right; }
+
+.hall-looks {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: repeat(5, auto);
-  grid-auto-flow: column;
-  gap: var(--space-3) var(--space-4);
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-2) var(--seam);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.hall-ranks li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--coal);
+.hall-looks button {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  margin: 0;
+  padding: 0 0 var(--space-1);
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
-.hall-ranks li .label { color: var(--ink-muted); }
-.hall-ranks li.is-earned { color: var(--ink); }
-.hall-ranks li.is-earned .label { color: var(--ink); }
-.hall-ranks .emblem { flex-shrink: 0; }
+.hall-looks button[aria-pressed="true"] { border-bottom-color: var(--ink); }
+.hall-looks button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.hall-looks svg { display: block; width: 100%; height: auto; }
+.hall-pick {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-2);
+  align-items: center;
+  min-height: 48px;
+}
+.hall-pick-emblem { grid-row: span 2; color: var(--ink); }
+.hall-pick-emblem.is-off { color: var(--coal); }
+.hall-pick .small { color: var(--ink-muted); }
+.hall-rule { color: var(--ink-muted); border-top: 1px solid var(--line); padding-top: var(--space-3); }
+
+.hall-records { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+.hall-records > div { display: grid; gap: var(--space-1); align-content: start; }
+.hall-n {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+.hall-records .small { color: var(--ink-muted); }
 
 /* Settings: plain sections on the ground, fields with a line under them. */
 .settings {
