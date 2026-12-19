@@ -65,10 +65,16 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - The cloak hangs from the shoulders, halfway between the torso's line and straight down, so it trails in the leap and drapes in the pull-up.
 - For the build: the grain must move with the figure (in the mockup the noise is fixed to the screen, so it swims during the climb).
 
+### Beam pulse (item 4)
+- **Locked by Regi.** Working reference: `docs/superpowers/mockups/beam.html` (needs the preview server on :4173).
+- Always on, never stops (README override Regi approved: "motion answers a tap and then stops" gets an exception for the beam). Reduce Motion turns it off.
+- Two layers. **Rising bands:** soft-edged bands the exact width of the beam's core (98 units, inside the slab group so they widen with the light), 150 tall, a vertical gradient 0 → 0.85 → 0 opacity in a colour a touch paler than the beam (`#fff` over `--light`). Each rises 560 units from the top step in 3.2s, fading in over the first 20% and out after 60%; three in flight, evenly staggered. **Breath:** the whole beam, 3s per breath, ease-in-out: the glow goes 0.72 → 1 opacity and widens to 1.1×, the core 0.93 → 1 and widens to 1.03×.
+- Rejected on the way: circular pulses, the warmer band colour, a heartbeat, the faint 4s glow-only breath ("I don't see it").
+- Gold: same motion; the bands sit on gold's lighter beam and are near invisible there. Not raised by Regi; flag only if it bothers him on the phone.
+
 ## Open questions, in order
 
 Today:
-2. **Beam pulse (item 4):** how subtle, always on or only after a win, gold state.
 3. **Panel colors (item 5):** dock slabs and deed sheet carrying more of their win color; "invert" option. Show visually.
 4. **XP bar clarity (item 2):** make rank/XP readable and gain visible (e.g. "+10" moment, numbers, bigger bar). Ties into the XP explanation above and possibly item 11.
 5. **Gold message and counter (item 7):** wording and placement, building on the existing streak number.

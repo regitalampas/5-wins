@@ -1,0 +1,77 @@
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/tokens.css">
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/components/bundle.css">
+<style>
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .stage { background: var(--ground); height: 600px; padding: 12px 0 0; overflow: hidden; }
+  .stage .fw-ascent { height: 100%; width: 100%; }
+  .trio h3 { margin: 8px 0 2px; }
+  .trio p { margin: 0 0 8px; }
+  .ctl { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0; }
+  .ctl button { font: inherit; padding: 6px 11px; cursor: pointer; }
+  .ctl button[aria-pressed=true] { outline: 2px solid currentColor; }
+  .stage .fw-slab > rect:first-child, .stage .fw-slab-core { transform-origin: 180px 0; }
+
+  /* Breath: A, much calmer. Runs on every stage under the rising bands. */
+  .stage .fw-slab > rect:first-child { animation: glow var(--bd) ease-in-out infinite; }
+  .stage .fw-slab-core { animation: core var(--bd) ease-in-out infinite; }
+  .calm { --bd: 3s; --go: .72; --gs: 1.1; --co: .93; --cs: 1.03; }
+  .calmer { --bd: 6s; --go: .82; --gs: 1.06; --co: .96; --cs: 1.015; }
+  @keyframes glow { 0%,100% { opacity: var(--go); transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(var(--gs)); } }
+  @keyframes core { 0%,100% { opacity: var(--co); transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(var(--cs)); } }
+  .warm { --pulse: color-mix(in srgb, var(--light) 70%, var(--glow)); }
+  .pale { --pulse: #ffffff; }
+  @media (prefers-reduced-motion: reduce) { .stage * { animation: none !important; } }
+</style>
+
+<h2>Beam: locked</h2>
+<p class="subtitle">Paler bands the width of the beam rise up it without stopping (3.2s each, three in flight); under them the beam breathes calmly, one breath every 3 seconds. Approved 2026-12-19. Needs the preview server on :4173.</p>
+<div class="ctl" id="wins"></div>
+<div class="ctl" id="breath" hidden></div>
+<div class="trio" style="grid-template-columns:390px">
+  <div class="stage pale calm" id="s1"></div>
+</div>
+
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react-dom.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/bundle.js"></script>
+<script>
+(function () {
+  const h = React.createElement, FW = window.FiveWins, ORDER = ['mental','physical','heart','spiritual','financial'];
+  const NS = 'http://www.w3.org/2000/svg';
+  const roots = ['s1'].map(id => [document.getElementById(id), ReactDOM.createRoot(document.getElementById(id))]);
+  let n = 2;
+  // Bands the shape of the beam, rising inside the slab group so they widen with the light.
+  function addRising(id) {
+    const svg = document.querySelector('#' + id + ' svg'); if (!svg) return requestAnimationFrame(() => addRising(id));
+    const slab = svg.querySelector('.fw-slab'), core = svg.querySelector('.fw-slab-core');
+    if (slab.querySelector('.rise')) return;
+    const top = +core.getAttribute('height') - 3000, x = +core.getAttribute('x'), w = +core.getAttribute('width');
+    const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+    const gid = id + 'band', lg = mk('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 });
+    [[0, 0], [.5, .85], [1, 0]].forEach(([o, op]) => lg.append(mk('stop', { offset: o, style: `stop-color:var(--pulse);stop-opacity:${op}` })));
+    svg.querySelector('defs').append(lg);
+    const g = mk('g', { class: 'rise' }), D = 3.2, N = 3, H = 150;
+    for (let i = 0; i < N; i++) {
+      const begin = (-i * D / N).toFixed(2) + 's';
+      const r = mk('rect', { x, width: w, y: top - H / 2, height: H, fill: `url(#${gid})` });
+      r.append(mk('animate', { attributeName: 'y', values: `${top - H / 2};${top - 560}`, dur: D + 's', begin, repeatCount: 'indefinite' }));
+      r.append(mk('animate', { attributeName: 'opacity', values: '0;1;1;0', keyTimes: '0;.2;.6;1', dur: D + 's', begin, repeatCount: 'indefinite' }));
+      g.append(r);
+    }
+    slab.append(g);
+  }
+  let breath = 'calm';
+  function render() {
+    roots.forEach(([el, r]) => { el.dataset.theme = n === 5 ? 'gold' : 'climb'; r.render(h(FW.Ascent, { order: ORDER.slice(0, n), figure: false })); });
+    requestAnimationFrame(() => { addRising('s1'); });
+    roots.forEach(([el]) => { el.classList.remove('calm', 'calmer'); el.classList.add(breath); });
+    const bc = document.getElementById('breath'); bc.innerHTML = '';
+    [['calm', 'Calm breath (5s)'], ['calmer', 'Calmer breath (6s)']].forEach(([k, l]) => { const b = document.createElement('button'); b.textContent = l;
+      b.setAttribute('aria-pressed', k === breath); b.onclick = () => { breath = k; render(); }; bc.appendChild(b); });
+    const c = document.getElementById('wins'); c.innerHTML = '';
+    [0,1,2,3,4,5].forEach(k => { const b = document.createElement('button'); b.textContent = k === 5 ? '5 wins (gold)' : k + (k === 1 ? ' win' : ' wins');
+      b.setAttribute('aria-pressed', k === n); b.onclick = () => { n = k; render(); }; c.appendChild(b); });
+  }
+  render();
+})();
+</script>
