@@ -1,0 +1,111 @@
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/tokens.css">
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/components/bundle.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(2, 390px); gap: 28px; }
+  .cap h3 { margin: 10px 0 2px; } .cap p { margin: 0 0 8px; }
+  .phone { position: relative; width: 390px; height: 844px; overflow-y: auto; background: var(--ground); color: var(--ink); }
+  .phone .label { text-transform: none; letter-spacing: normal; }
+  .phone h1, .phone h2, .phone h3, .phone p { margin: 0; }
+
+  button.ico { appearance: none; border: 0; border-radius: 0; margin: 0; padding: 0; min-height: var(--target-min); min-width: var(--target-min);
+    background: none; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .history-top { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) calc(var(--space-4) - var(--space-2)) 0; }
+
+  .settings-body { display: grid; gap: var(--space-5); padding: var(--space-2) var(--space-4) var(--space-5); }
+  .settings-section { display: grid; gap: var(--space-3); align-content: start; }
+  .note { color: var(--ink-muted); }
+
+  /* Deed tabs: the dock, smaller. Closed tab = unlit slab (coal, symbol in its colour). Open tab = done slab (win colour, symbol dark). */
+  .wintabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--seam); }
+  .wintabs button { appearance: none; border: 0; border-radius: 0; margin: 0; padding: 0; height: 64px; background: var(--coal);
+    display: grid; place-items: center; cursor: pointer; color: var(--w); }
+  .wintabs button .fw-sigil { width: 32px; height: 32px; color: var(--w); }
+  .wintabs button[aria-selected=true] { background: var(--w); }
+  .wintabs button[aria-selected=true] .fw-sigil { color: var(--on-win); }
+  .deeds { display: grid; gap: var(--space-2); }
+  .deeds-head { display: flex; align-items: baseline; justify-content: space-between; }
+
+  /* A: fields on the ground, underlined in the win colour */
+  .a .deeds { padding-top: var(--space-2); }
+  .a .fw-field input { border-bottom-color: var(--w); }
+  .a .deeds-head .heading { color: var(--w); }
+
+  /* B: the open tab runs into a panel in the win colour (like the locked deed sheet) */
+  .b .wintabs { align-items: end; }
+  .b .wintabs button[aria-selected=true] { height: 72px; }
+  .b .deeds { background: var(--w); color: var(--on-win); padding: var(--space-3) var(--space-4) var(--space-4); margin: 0 calc(-1 * var(--space-4)); }
+  .b .fw-field, .b .fw-field label, .b .fw-field input { color: var(--on-win); }
+  .b .fw-field label { opacity: .72; }
+  .b .fw-field input { border-bottom-color: color-mix(in srgb, var(--on-win) 35%, transparent); }
+  .b .fw-field input::placeholder { color: color-mix(in srgb, var(--on-win) 55%, transparent); }
+  .b .fw-field input:focus { border-bottom-color: var(--on-win); }
+  .b .deeds-head .small { color: var(--on-win); opacity: .72; }
+
+  .deeds .fw-field { gap: 0; }
+  /* Labels stay for screen readers only */
+  .deeds .fw-field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .deeds .fw-field input { height: 44px; }
+  .hours { display: flex; gap: var(--seam); }
+  button.hour { appearance: none; flex: 1; margin: 0; padding: 0; min-height: var(--target-min); border: 0; border-bottom: 1px solid var(--line);
+    border-radius: 0; background: none; color: var(--ink-muted); cursor: pointer; }
+  button.hour[aria-checked="true"] { color: var(--ink); border-bottom: 3px solid var(--ink); }
+  .row2 { display: grid; gap: var(--space-2); }
+</style>
+
+<h2>Settings (items 12, 13, 14): locked</h2>
+<p class="subtitle">390×844. Deeds and day start save as you change them. Export and Import take the solid button style. Left scrolled to the top, right to the bottom.</p>
+
+<div class="grid">
+  <div class="phone b" id="pa" data-theme="climb"></div>
+  <div class="phone b" id="pb" data-theme="climb"></div>
+</div>
+
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react-dom.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/bundle.js"></script>
+<script>
+(function () {
+  const h = React.createElement, FW = window.FiveWins, { useState } = React;
+  const WINS = ['physical', 'mental', 'spiritual', 'financial', 'heart'];
+  const NAMES = { physical: 'Physical', mental: 'Mental', spiritual: 'Spiritual', financial: 'Financial', heart: 'Heart' };
+  const START = {
+    physical: ['Lift', 'Run', 'Boxing', '10k steps'], mental: ['Read', 'Language lesson', 'Take a class'],
+    spiritual: ['Pray', 'Journal'], financial: ['Build a skill', 'Work on the business', 'Side hustle'],
+    heart: ['Call grandma', 'Time with my girlfriend', 'Talk to a stranger', 'Give a compliment'],
+  };
+  const slots = (l) => Array.from({ length: 5 }, (_, i) => l[i] || '');
+  const PLAIN = 'M4 24 21 9V18.5H44V29.5H21V39Z';
+  const Icon = () => h('svg', { width: 28, height: 28, viewBox: '0 0 48 48', 'aria-hidden': true }, h('path', { d: PLAIN, fill: 'currentColor' }));
+
+  function Settings({ first }) {
+    const [open, setOpen] = useState(first);
+    const [deeds, setDeeds] = useState(() => Object.fromEntries(WINS.map((w) => [w, slots(START[w])])));
+    const [hour, setHour] = useState(3);
+    const set = (i, t) => setDeeds((d) => ({ ...d, [open]: d[open].map((x, j) => (j === i ? t : x)) }));
+    return h(React.Fragment, null,
+      h('header', { className: 'history-top' }, h('button', { className: 'ico', 'aria-label': 'Back' }, h(Icon))),
+      h('div', { className: 'settings-body' },
+        h('h1', { className: 'title' }, 'Settings'),
+        h('section', { className: 'settings-section' },
+          h('h2', { className: 'heading' }, 'Deeds'),
+          h('div', null,
+            h('div', { className: 'wintabs', role: 'tablist', 'aria-label': 'Wins' },
+              WINS.map((w) => h('button', { key: w, role: 'tab', 'aria-selected': w === open, 'aria-label': NAMES[w], style: { '--w': `var(--win-${w})` }, onClick: () => setOpen(w) },
+                h(FW.Sigil, { win: w, size: 32 })))),
+            h('div', { className: 'deeds', role: 'tabpanel', style: { '--w': `var(--win-${open})` } },
+              h('div', { className: 'deeds-head' }, h('h3', { className: 'heading' }, NAMES[open])),
+              deeds[open].map((t, i) => h(FW.Field, { key: open + i, label: `${NAMES[open]} deed ${i + 1}`, value: t, placeholder: 'Add a deed', onChange: (x) => set(i, x) }))))),
+        h('section', { className: 'settings-section' },
+          h('h2', { className: 'heading', id: 'ds' }, 'Day starts at'),
+          h('div', { className: 'hours', role: 'radiogroup' }, [0, 1, 2, 3, 4, 5, 6].map((x) =>
+            h('button', { key: x, role: 'radio', className: 'hour label', 'aria-checked': x === hour, onClick: () => setHour(x) }, `${x}:00`))),
+          h('p', { className: 'small note' }, 'Wins logged before this hour count toward the day before.')),
+        h('section', { className: 'settings-section' },
+          h('h2', { className: 'heading' }, 'Backup'),
+          h('p', { className: 'body note' }, 'Your log lives only on this phone. Export a copy now and then.'),
+          h('div', { className: 'row2' }, h(FW.Button, null, 'Export backup'), h(FW.Button, null, 'Import backup')))));
+  }
+  [['pa', 'heart'], ['pb', 'heart']].forEach(([id, w]) => ReactDOM.createRoot(document.getElementById(id)).render(h(Settings, { first: w })));
+  setTimeout(() => { const p = document.getElementById('pb'); p.scrollTop = p.scrollHeight; }, 300);
+})();
+</script>

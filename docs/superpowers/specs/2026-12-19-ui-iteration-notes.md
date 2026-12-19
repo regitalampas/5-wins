@@ -1,6 +1,6 @@
 # UI iteration: brainstorm notes
 
-Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top (year, icons, tabs), Month tab fill, Hall.
+Date: 2026-12-19 · Status: round 1 looks all locked; build approach next (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top (year, icons, tabs), Month tab fill, Hall, Settings.
 
 Running record of Regi's UI comments after first using the app on the iPhone, and what's been decided. A fresh session should read this, then continue the brainstorm from "Open questions".
 
@@ -131,6 +131,17 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - For the build: the "Reached" date needs the day each rank was first reached, recomputed from the log like XP (no new stored data). Screen readers: each look is a button labelled with its name and ", not yet earned"; the figures are `aria-hidden`; the bar keeps its progressbar role. Grain must not be fixed to the screen. At 375×667 the Hall scrolls; that's fine (it isn't Month).
 - Rejected: choosing which earned look the figure wears on Today.
 
+### Settings (items 12, 13, 14)
+- **Locked by Regi** (option B, then trimmed). Working reference: `docs/superpowers/mockups/settings.html` (needs the preview server on :4173; tap a symbol to switch wins). Earlier rounds: A (fields on the ground, underlines in the win colour) rejected for B.
+- **Order:** back arrow (locked icon), "Settings" (`title`), Deeds, Day starts at, Backup. No Rank names section, no Save button.
+- **Deeds in tabs (12) with their colours (13):** a `heading` "Deeds", then five slabs in dock order (Physical, Mental, Spiritual, Financial, Heart), 64px tall, `seam` apart, sigils 32px. A closed tab is an unlit dock slab: `coal` with its symbol in the win colour. The open tab is a done slab: the win colour, symbol in `on-win`, 8px taller (72px) so it runs straight into the panel below. The panel is the win colour edge to edge (the deed sheet, opened): the win's name (`heading`, `on-win`), then five fields, `on-win` text, underlines `on-win` at 35%, placeholder "Add a deed" at 55%, focused underline full `on-win`; inputs 44px tall. Opens on Physical (my call). Tabs are a `tablist` with each tab labelled with the win's name. Spiritual and Financial panels are bright (as with the deed sheet; Regi accepted).
+- **Accent colours (13):** win colours go in the deeds area only (Regi: "primarily in the deeds area"). No other colour added to Settings.
+- **Clutter removed (Regi):** no "Up to five"; the field labels ("Heart deed 1…5") are hidden on screen and kept for screen readers.
+- **Saves as you type (Regi).** Deeds save on each change, the day start on tap. My calls: no "Saved" message; a blank field isn't a deed; if every field of a win is blank when you leave Settings, its last saved deeds come back (a win always keeps one deed); a failed save shows "Could not save your settings." in Settings (closes the known open items "Settings save failures aren't shown" and "unsaved edits lost on Back"). Writes should be debounced (builder's call).
+- **Backup:** Export backup and Import backup take the solid `Button` style (Regi: "I really like it"), stacked full width, `space-2` apart. The import confirm ("Replace log" / "Cancel") is unchanged.
+- **Rank names locked (14):** the section goes; ranks always use the default names (Mortal … Olympian). Names already saved in settings are ignored (builder decides whether to drop the field from storage; import must still accept old backups that carry it). Fixes the known "long custom rank names hide the division numeral".
+- Fits the README: a tab in a win colour stands for that win, like a dock slab. No override.
+
 ## Open questions, in order
 
 Today:
@@ -139,7 +150,9 @@ Today:
 
 History: ~~6, 8, 9~~ (decided, see "History top"), ~~10~~ (decided, see "Month tab fill"), ~~11~~ (decided, see "Hall as a profile tab").
 
-Settings: 12, 13, 14 **next**.
+Settings: ~~12, 13, 14~~ (decided, see "Settings").
+
+All round 1 comments are settled. **Next:** lay out the build approaches (bundle edit vs. app-side for the climb, figure, beam, dock/sheet colours and the month year), Regi picks, then the design doc.
 
 After the brainstorm: Regi picks approaches, then a design doc (this round is a project: full written design with builder check), README updates, then the writing-plans skill.
 
