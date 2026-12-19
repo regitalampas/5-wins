@@ -217,7 +217,7 @@ button.tab {
   border-radius: 0;
   background: none;
   color: var(--ink-muted);
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -414,3 +414,25 @@ button.hour:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px
 @media (prefers-reduced-motion: reduce) {
   .gp-scrim, .gp { animation: none; }
 }
+
+/* Solid icon buttons: arrow and cog, no underline. */
+button.icon-btn {
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-cut);
+  margin: 0;
+  padding: 0;
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.icon-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.month-nav button.back { display: inline-flex; align-items: center; gap: var(--space-1); }
+.month-year { margin: var(--space-1) 0 0; font-family: var(--font-text); font-weight: 600; font-size: 17px; color: var(--ink-muted); }

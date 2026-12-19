@@ -26,11 +26,11 @@ export function monthLength(m: MonthKey): number {
 /** Blank cells before the 1st, week starting Sunday. */
 export const monthOffset = (m: MonthKey): number => weekday(`${m}-01`);
 
-/** "December", or "December 2025" outside the current year. */
-export function monthName(m: MonthKey, today: DayKey): string {
-  const name = NAMES[Number(m.slice(5)) - 1];
-  return m.slice(0, 4) === today.slice(0, 4) ? name : `${name} ${m.slice(0, 4)}`;
-}
+/** "December". */
+export const monthName = (m: MonthKey): string => NAMES[Number(m.slice(5)) - 1];
+
+/** "2026". */
+export const monthYear = (m: MonthKey): string => m.slice(0, 4);
 
 /** Earliest month with a logged win; the current month when nothing is logged. */
 export function firstMonth(log: Log, today: DayKey): MonthKey {

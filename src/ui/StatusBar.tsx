@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { BackArrow, IconButton } from './icons';
 import { FW } from '../fivewins';
 import type { currentStreak } from '../domain/streak';
 import { rankLabel, type Level } from '../domain/xp';
@@ -69,7 +70,7 @@ export function StatusBar(props: StatusBarProps) {
             ) : null}
           </span>
           {props.onBack ? (
-            <button type="button" className="back label" onClick={props.onBack}>Back</button>
+            <IconButton label="Back" onClick={props.onBack}><BackArrow /></IconButton>
           ) : (
             <button type="button" className="fw-iconbtn" aria-label="History" onClick={props.onOpenHistory}>
               <FW.DayMark order={props.yesterday} size={32} />

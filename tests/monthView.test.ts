@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import {
-  firstMonth, monthCounts, monthDays, monthLength, monthName, monthOffset, shiftMonth,
+  firstMonth, monthCounts, monthDays, monthLength, monthName, monthOffset, monthYear, shiftMonth,
 } from '../src/ui/monthView';
 import { WINS, type Entry, type Log, type WinId } from '../src/domain/types';
 
@@ -20,9 +20,9 @@ test('length and Sunday-start offset', () => {
   expect(monthOffset('2026-11')).toBe(0); // 1 Nov 2026 is a Sunday
 });
 
-test('name carries the year only outside the current year', () => {
-  expect(monthName('2026-12', '2026-12-19')).toBe('December');
-  expect(monthName('2025-11', '2026-12-19')).toBe('November 2025');
+test('name is the month alone; the year is its own line', () => {
+  expect(monthName('2025-11')).toBe('November');
+  expect(monthYear('2025-11')).toBe('2025');
 });
 
 test('first month is the earliest with a logged win', () => {

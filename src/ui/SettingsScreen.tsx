@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { BackArrow, IconButton } from './icons';
 import { FW } from '../fivewins';
 import { WINS, type DayKey, type Log, type Settings, type WinId } from '../domain/types';
 import { exportJson, importJson, loadState, saveSettings } from '../storage/db';
@@ -199,7 +200,7 @@ export function SettingsScreen(props: SettingsScreenProps) {
   return (
     <div className="settings" data-theme="climb">
       <header className="history-top">
-        <button type="button" className="back label" onClick={props.onBack}>Back</button>
+        <IconButton label="Back" onClick={props.onBack}><BackArrow /></IconButton>
       </header>
       <div className="settings-body">
         <h1 className="title">Settings</h1>

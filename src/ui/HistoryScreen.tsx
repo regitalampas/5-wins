@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { FW } from '../fivewins';
+import { Month } from './Month';
+import { BackArrow, Cog, IconButton } from './icons';
 import type { DayKey, Log, Settings } from '../domain/types';
 import {
-  firstMonth, monthCounts, monthDays, monthLength, monthName, monthOf, monthOffset, shiftMonth,
+  firstMonth, monthCounts, monthDays, monthLength, monthName, monthOf, monthOffset, monthYear, shiftMonth,
   type MonthKey,
 } from './monthView';
 import { TrendsView } from './TrendsView';
@@ -82,27 +84,27 @@ export function HistoryScreen(props: HistoryScreenProps) {
     },
   };
 
-  const name = monthName(shown, today);
+  const name = monthName(shown);
   const nav = (
     <nav className="month-nav" aria-label="Months">
       {canPrev ? (
         <button
           type="button"
           className="back label"
-          aria-label={`Previous month, ${monthName(shiftMonth(shown, -1), today)}`}
+          aria-label={`Previous month, ${monthName(shiftMonth(shown, -1))}`}
           onClick={() => show(shiftMonth(shown, -1))}
         >
-          ← {monthName(shiftMonth(shown, -1), today)}
+          <BackArrow size={20} /> {monthName(shiftMonth(shown, -1))}
         </button>
       ) : <span />}
       {canNext ? (
         <button
           type="button"
           className="back label"
-          aria-label={`Next month, ${monthName(shiftMonth(shown, 1), today)}`}
+          aria-label={`Next month, ${monthName(shiftMonth(shown, 1))}`}
           onClick={() => show(shiftMonth(shown, 1))}
         >
-          {monthName(shiftMonth(shown, 1), today)} →
+          {monthName(shiftMonth(shown, 1))} <BackArrow size={20} flip />
         </button>
       ) : <span />}
     </nav>
@@ -112,8 +114,9 @@ export function HistoryScreen(props: HistoryScreenProps) {
   if (tab === 'month') {
     panel = (
       <div className="history-month" {...swipe}>
-        <FW.Month
+        <Month
           name={name}
+          year={monthYear(shown)}
           length={monthLength(shown)}
           offset={monthOffset(shown)}
           today={shown === current ? Number(today.slice(8)) : undefined}
@@ -141,8 +144,8 @@ export function HistoryScreen(props: HistoryScreenProps) {
   return (
     <div className="history" data-theme="climb">
       <header className="history-top">
-        <button type="button" className="back label" onClick={back}>Back</button>
-        <button type="button" className="back label" onClick={props.onSettings}>Settings</button>
+        <IconButton label="Back" onClick={back}><BackArrow /></IconButton>
+        <IconButton label="Settings" onClick={props.onSettings}><Cog /></IconButton>
       </header>
       <div ref={tabs} className="tabs" role="tablist" aria-label="History" onKeyDown={onTabKey}>
         {TABS.map((t) => (
