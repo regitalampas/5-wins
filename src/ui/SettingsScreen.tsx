@@ -1,8 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BackArrow, IconButton } from './icons';
 import { FW } from '../fivewins';
 import { WINS, type DayKey, type Log, type Settings, type WinId } from '../domain/types';
 import { exportJson, importJson, loadState, saveSettings } from '../storage/db';
+import { MAX_DEEDS, cleanSettings } from './settingsDraft';
+import { WIN_NAMES, winFill } from './WinDock';
 
 export interface SettingsScreenProps {
   settings: Settings;
@@ -12,73 +14,120 @@ export interface SettingsScreenProps {
   onBack(): void;
 }
 
-const WIN_NAMES: Record<WinId, string> = {
-  physical: 'Physical', mental: 'Mental', spiritual: 'Spiritual', financial: 'Financial', heart: 'Heart',
-};
-const MAX_DEEDS = 5;
 const HOURS = [0, 1, 2, 3, 4, 5, 6];
+/** Deeds save this long after the last keystroke. */
+const SAVE_DELAY = 400;
 
 const slots = (list: string[]) => Array.from({ length: MAX_DEEDS }, (_, i) => list[i] ?? '');
+const toDraft = (s: Settings): Settings => ({
+  deeds: Object.fromEntries(WINS.map((w) => [w, slots(s.deeds[w])])) as Record<WinId, string[]>,
+  dayStartHour: s.dayStartHour,
+});
 
-/** Turn the draft into settings that are always usable: no blank deeds. */
-function clean(draft: Settings, previous: Settings): Settings {
-  const deeds = {} as Record<WinId, string[]>;
-  for (const win of WINS) {
-    const list = [...new Set(draft.deeds[win].map((d) => d.trim()).filter(Boolean))];
-    // A win keeps at least one deed.
-    deeds[win] = list.length > 0 ? list : previous.deeds[win];
-  }
-  return { deeds, dayStartHour: draft.dayStartHour };
-}
+/** Lets the screen save a pending edit before it leaves or imports. */
+type Flush = () => Promise<void>;
 
-function Editor(props: { settings: Settings; onSaved(s: Settings): void }) {
-  const { settings } = props;
-  const [draft, setDraft] = useState<Settings>(() => ({
-    deeds: Object.fromEntries(WINS.map((w) => [w, slots(settings.deeds[w])])) as Record<WinId, string[]>,
-    dayStartHour: settings.dayStartHour,
-  }));
-  const [note, setNote] = useState('');
+function Editor(props: { settings: Settings; onSaved(s: Settings): void; flushRef: React.MutableRefObject<Flush | null> }) {
+  const [draft, setDraft] = useState<Settings>(() => toDraft(props.settings));
+  const [open, setOpen] = useState<WinId>('physical');
+  const [failed, setFailed] = useState(false);
+  const draftRef = useRef(draft);
+  const saved = useRef(props.settings);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onSaved = useRef(props.onSaved);
+  onSaved.current = props.onSaved;
+  const tabs = useRef<HTMLDivElement>(null);
+  const live = useRef(true);
 
-  const edited = () => { if (note) setNote(''); };
-  const setDeed = (win: WinId, i: number, text: string) => {
-    edited();
-    setDraft((d) => ({ ...d, deeds: { ...d.deeds, [win]: d.deeds[win].map((x, j) => (j === i ? text : x)) } }));
-  };
-
-  async function save() {
-    const next = clean(draft, settings);
+  // The draft keeps its blank fields on screen; only the cleaned copy is saved.
+  async function save(d: Settings) {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    const next = cleanSettings(d, saved.current);
     try {
       await saveSettings(next);
     } catch (err) {
       console.error('Could not save settings', err);
-      setNote('Could not save your settings.');
+      if (live.current) setFailed(true);
       return;
     }
-    props.onSaved(next);
-    setDraft({ ...next, deeds: Object.fromEntries(WINS.map((w) => [w, slots(next.deeds[w])])) as Record<WinId, string[]> });
-    setNote('Settings saved.');
+    saved.current = next;
+    if (live.current) setFailed(false);
+    onSaved.current(next);
+  }
+
+  const flush: Flush = async () => {
+    if (timer.current) await save(draftRef.current);
+  };
+  props.flushRef.current = flush;
+
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+      if (timer.current) void save(draftRef.current);
+    };
+  }, []);
+
+  function change(next: Settings, now: boolean) {
+    draftRef.current = next;
+    setDraft(next);
+    if (now) { void save(next); return; }
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => { timer.current = null; void save(draftRef.current); }, SAVE_DELAY);
+  }
+
+  const setDeed = (i: number, text: string) => {
+    const d = draftRef.current;
+    change({ ...d, deeds: { ...d.deeds, [open]: d.deeds[open].map((x, j) => (j === i ? text : x)) } }, false);
+  };
+
+  function onTabKey(e: React.KeyboardEvent) {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const i = (WINS.indexOf(open) + step + WINS.length) % WINS.length;
+    setOpen(WINS[i]);
+    tabs.current?.querySelectorAll<HTMLElement>('[role="tab"]')[i]?.focus();
   }
 
   return (
     <>
       <section className="settings-section">
         <h2 className="heading">Deeds</h2>
-        {WINS.map((win) => (
-          <div key={win} className="settings-win">
-            <h3 className="label settings-win-name">
-              <FW.Sigil win={win} size={24} />
-              {WIN_NAMES[win]}
-            </h3>
-            {draft.deeds[win].map((text, i) => (
+        <div>
+          <div ref={tabs} className="deed-tabs" role="tablist" aria-label="Wins" onKeyDown={onTabKey}>
+            {WINS.map((w) => (
+              <button
+                key={w}
+                type="button"
+                role="tab"
+                id={`deed-tab-${w}`}
+                className="deed-tab"
+                style={winFill(w)}
+                aria-label={WIN_NAMES[w]}
+                aria-selected={w === open}
+                aria-controls="deed-panel"
+                tabIndex={w === open ? 0 : -1}
+                onClick={() => setOpen(w)}
+              >
+                <FW.Sigil win={w} size={32} />
+              </button>
+            ))}
+          </div>
+          <div id="deed-panel" className="deed-panel" role="tabpanel" aria-labelledby={`deed-tab-${open}`} style={winFill(open)}>
+            <h3 className="heading">{WIN_NAMES[open]}</h3>
+            {draft.deeds[open].map((text, i) => (
               <FW.Field
-                key={i}
-                label={`${WIN_NAMES[win]} deed ${i + 1}`}
+                key={`${open}-${i}`}
+                label={`${WIN_NAMES[open]} deed ${i + 1}`}
                 value={text}
-                onChange={(t) => setDeed(win, i, t)}
+                placeholder="Add a deed"
+                onChange={(t) => setDeed(i, t)}
               />
             ))}
           </div>
-        ))}
+          <p className="body settings-status" role="status">{failed ? 'Could not save your settings.' : ''}</p>
+        </div>
       </section>
 
       <section className="settings-section">
@@ -91,7 +140,7 @@ function Editor(props: { settings: Settings; onSaved(s: Settings): void }) {
               role="radio"
               className="hour label"
               aria-checked={draft.dayStartHour === h}
-              onClick={() => { edited(); setDraft((d) => ({ ...d, dayStartHour: h })); }}
+              onClick={() => change({ ...draftRef.current, dayStartHour: h }, true)}
             >
               {h}:00
             </button>
@@ -99,16 +148,15 @@ function Editor(props: { settings: Settings; onSaved(s: Settings): void }) {
         </div>
         <p className="small note">Wins logged before this hour count toward the day before.</p>
       </section>
-
-      <div className="settings-save">
-        <FW.Button onClick={save}>Save settings</FW.Button>
-        <p className="body" role="status">{note}</p>
-      </div>
     </>
   );
 }
 
-function Backup(props: { today: DayKey; onImported(state: { log: Log; settings: Settings }): void }) {
+function Backup(props: {
+  today: DayKey;
+  beforeImport(): Promise<void>;
+  onImported(state: { log: Log; settings: Settings }): void;
+}) {
   const file = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -159,6 +207,8 @@ function Backup(props: { today: DayKey; onImported(state: { log: Log; settings: 
     setPending(null);
     if (text === null) return;
     try {
+      // A deed edit still waiting to save must land before the backup replaces it.
+      await props.beforeImport();
       const result = await importJson(text);
       if (!result.ok) {
         setNote(result.reason);
@@ -168,7 +218,7 @@ function Backup(props: { today: DayKey; onImported(state: { log: Log; settings: 
       setNote('Backup imported.');
     } catch (err) {
       console.error('Could not import', err);
-      setNote('Could not write the backup to this device. Your log is unchanged.');
+      setNote('Could not import this backup.');
     }
   }
 
@@ -177,10 +227,10 @@ function Backup(props: { today: DayKey; onImported(state: { log: Log; settings: 
       <h2 className="heading">Backup</h2>
       <p className="body note">Your log lives only on this phone. Export a copy now and then.</p>
       {pending === null ? (
-        <>
-          <FW.Button quiet onClick={exportBackup}>Export backup</FW.Button>
-          <FW.Button quiet onClick={() => file.current?.click()}>Import backup</FW.Button>
-        </>
+        <div className="settings-buttons">
+          <FW.Button onClick={exportBackup}>Export backup</FW.Button>
+          <FW.Button onClick={() => file.current?.click()}>Import backup</FW.Button>
+        </div>
       ) : (
         <div className="settings-confirm" role="group" aria-label="Import backup">
           <p className="body">Replace your log with this backup?</p>
@@ -197,16 +247,20 @@ function Backup(props: { today: DayKey; onImported(state: { log: Log; settings: 
 export function SettingsScreen(props: SettingsScreenProps) {
   // A fresh editor after an import, so the fields show the imported settings.
   const [version, setVersion] = useState(0);
+  const flushRef = useRef<Flush | null>(null);
+  const flush = () => flushRef.current?.() ?? Promise.resolve();
+  const back = () => { void flush(); props.onBack(); };
   return (
     <div className="settings" data-theme="climb">
       <header className="history-top">
-        <IconButton label="Back" onClick={props.onBack}><BackArrow /></IconButton>
+        <IconButton label="Back" onClick={back}><BackArrow /></IconButton>
       </header>
       <div className="settings-body">
         <h1 className="title">Settings</h1>
-        <Editor key={version} settings={props.settings} onSaved={props.onSaved} />
+        <Editor key={version} settings={props.settings} onSaved={props.onSaved} flushRef={flushRef} />
         <Backup
           today={props.today}
+          beforeImport={flush}
           onImported={(state) => { props.onImported(state); setVersion((v) => v + 1); }}
         />
       </div>

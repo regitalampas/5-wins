@@ -366,7 +366,7 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
 }
 .hall-records .small { color: var(--ink-muted); }
 
-/* Settings: plain sections on the ground, fields with a line under them. */
+/* Settings: plain sections on the ground. Win colours appear in the deeds area only. */
 .settings {
   height: 100%;
   overflow-y: auto;
@@ -374,14 +374,67 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
   background: var(--ground);
   color: var(--ink);
 }
-.settings-body { display: grid; gap: var(--space-6); padding: var(--space-4); }
+.settings-body { display: grid; gap: var(--space-5); padding: var(--space-2) var(--space-4) var(--space-5); }
 .settings-body h1, .settings h2, .settings h3 { margin: 0; }
 .settings-body p { margin: 0; }
 .settings-section { display: grid; gap: var(--space-3); align-content: start; }
-.settings-win { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
-.settings-win-name { display: flex; align-items: center; gap: var(--space-2); }
 .settings .note { color: var(--ink-muted); }
-.settings-save, .settings-confirm { display: grid; gap: var(--space-2); }
+.settings-buttons, .settings-confirm { display: grid; gap: var(--space-2); }
+.settings-status:not(:empty) { padding-top: var(--space-2); }
+
+/* Deed tabs: the dock, smaller. A closed tab is an unlit slab (coal, symbol in its colour);
+   the open tab is a done slab, 8px taller, running into the panel in its colour. */
+.deed-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--seam); align-items: end; }
+button.deed-tab {
+  appearance: none;
+  min-width: 0;
+  height: 64px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  background: var(--coal);
+  color: var(--w);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.deed-tab .fw-sigil { width: 32px; height: 32px; color: var(--w); }
+button.deed-tab[aria-selected="true"] { height: 72px; background: var(--w); }
+button.deed-tab[aria-selected="true"] .fw-sigil { color: var(--on-win); }
+/* Slabs draw focus inward; on the win colour the ring is on-win. */
+button.deed-tab:focus-visible { outline: 3px solid var(--focus-inset); outline-offset: -7px; }
+button.deed-tab[aria-selected="true"]:focus-visible { outline-color: var(--on-win); }
+
+/* The panel: the deed sheet, opened. Win colour edge to edge, everything on it on-win. */
+.deed-panel {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--w);
+  color: var(--on-win);
+}
+.deed-panel .fw-field { gap: 0; }
+.deed-panel .fw-field, .deed-panel .fw-field input { color: var(--on-win); }
+/* Field labels stay for screen readers only. */
+.deed-panel .fw-field label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.deed-panel .fw-field input {
+  height: 44px;
+  border-bottom-color: color-mix(in srgb, var(--on-win) 35%, transparent);
+  caret-color: var(--on-win);
+}
+.deed-panel .fw-field input::placeholder { color: color-mix(in srgb, var(--on-win) 55%, transparent); }
+.deed-panel .fw-field input:focus { border-bottom-color: var(--on-win); }
+.deed-panel .fw-field input:focus-visible { outline-color: var(--on-win); outline-offset: 3px; }
 
 .hours { display: flex; gap: var(--seam); }
 button.hour {
