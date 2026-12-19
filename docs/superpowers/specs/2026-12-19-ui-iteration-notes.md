@@ -93,7 +93,7 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - **Locked by Regi** (centred, option B; his reference was his calorie app's streak pop-up). Working reference: `docs/superpowers/mockups/gold-popup.html` (needs the preview server on :4173).
 - **When:** once a day, after the fifth win, once the 1200ms turn to gold has finished (and after the XP "+36" has landed). Not again that day after an undo and re-log; never when editing a past day to Gold. (My calls, not raised by Regi.)
 - **Look:** a centred panel over a light scrim (`rgba(16,7,8,.3)`), `space-4` from the screen edges, square corners. The panel carries `data-theme="climb"` so it is the climb `ground-deep` with marble text inside the gold screen; that is what lets the gold day marks read. Enters over 320ms: rises 24px and fades in; the scrim fades in.
-- **Content, top to bottom:** the streak count, huge (Commissioner Flare 600, 104px) in `gold`; "Gold days in a row" (`heading`); this week Monday to Sunday as `DayMark`s (32px) with day letters under them (M Tu W Th F Sa Su, `small`, `ink-muted`; today in `ink` semibold), future days as the dot; a `line` divider; the next rank's emblem (32px) and "Initiate in about 9 days" (`body`); a full-width `Button` "Close".
+- **Content, top to bottom:** the streak count, huge (Commissioner Flare 600, 104px) in `gold`; "Gold days in a row" (`heading`); this week Sunday to Saturday as `DayMark`s (32px) with day letters under them (Su M Tu W Th F Sa; Regi chose Sunday to match the Month grid, `small`, `ink-muted`; today in `ink` semibold), future days as the dot; a `line` divider; the next rank's emblem (32px) and "Initiate in about 9 days" (`body`); a full-width `Button` "Close".
 - Regi removed "5 Gold days this week" (the marks already say it) and the "at your pace" note under the projection (clutter).
 - **Projection:** the next rank, not the next division. Days = XP still needed to reach the rank ÷ average XP per day over the last 14 days, rounded up; "about N days", and "about N weeks" past 3 weeks (my call). With under 7 days of history it says "Keep logging to see your next rank" (my call). At Olympian III it names the next prestige. Plain numbers, no warning.
 - README overrides Regi approved: the pop-up itself ("the turn to gold is the entire celebration: no confetti, badges or pop-ups"; the spec's "no pep talk" holds: the panel has no praise words); a raised panel over the ground ("no lighter surface / no cards").
@@ -138,8 +138,6 @@ Today:
 5. ~~Gold message and counter (item 7)~~: decided, see "Gold pop-up" above.
 
 History: ~~6, 8, 9~~ (decided, see "History top"), ~~10~~ (decided, see "Month tab fill"), ~~11~~ (decided, see "Hall as a profile tab").
-
-- **Gold pop-up week start: waiting on Regi.** The pop-up's week runs Mon–Su (from Regi's reference) but the Month grid starts on Sunday. Proposal: start Sunday to match.
 
 Settings: 12, 13, 14 **next**.
 
