@@ -3,6 +3,7 @@ import { dayKey, isGold, logWin, undoWin } from '../domain/days';
 import type { DayKey, Entry, Log, Settings, WinId } from '../domain/types';
 import { FW } from '../fivewins';
 import { loadState, requestPersist, saveDay } from '../storage/db';
+import { GrainFilter } from './figure/Figure';
 import { HistoryScreen, type HistoryTab } from './HistoryScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { TodayScreen } from './TodayScreen';
@@ -23,7 +24,17 @@ function untilNextDay(now: Date, dayStartHour: number): number {
   return next.getTime() - now.getTime();
 }
 
+/** The app, with the grain filter rendered once for every figure. */
 export function App() {
+  return (
+    <>
+      <GrainFilter />
+      <Screens />
+    </>
+  );
+}
+
+function Screens() {
   const [state, setState] = useState<State | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
