@@ -90,12 +90,12 @@ export function HallView({ log, today }: HallViewProps) {
             );
           })}
         </ol>
-        <div className="hall-pick" aria-live="polite">
+        <div className={caption ? 'hall-pick has-caption' : 'hall-pick'} aria-live="polite">
           <span className={selEarned ? 'hall-pick-emblem' : 'hall-pick-emblem is-off'}>
             <Emblem rank={sel} size={32} />
           </span>
           <span className="label">{RANK_NAMES[sel]}</span>
-          <span className="small">{caption ?? ''}</span>
+          {caption ? <span className="small">{caption}</span> : null}
         </div>
         <p className="small hall-rule">10 XP a win. A Gold day adds a bonus that grows with your streak.</p>
       </section>

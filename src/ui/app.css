@@ -357,7 +357,9 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
   align-items: center;
   min-height: 48px;
 }
-.hall-pick-emblem { grid-row: span 2; color: var(--ink); }
+.hall-pick-emblem { color: var(--ink); }
+/* With a caption the emblem spans name and caption; without one it centres on the name. */
+.hall-pick.has-caption .hall-pick-emblem { grid-row: span 2; }
 .hall-pick-emblem.is-off { color: var(--coal); }
 .hall-pick .small { color: var(--ink-muted); }
 .hall-rule { color: var(--ink-muted); border-top: 1px solid var(--line); padding-top: var(--space-3); }
@@ -375,13 +377,23 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
 
 /* Settings: plain sections on the ground. Win colours appear in the deeds area only. */
 .settings {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
-  overflow-y: auto;
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  /* The back row stays put; only the body scrolls. */
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
   background: var(--ground);
   color: var(--ink);
 }
-.settings-body { display: grid; gap: var(--space-5); padding: var(--space-2) var(--space-4) var(--space-5); }
+.settings-body {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+}
 .settings-body h1, .settings h2, .settings h3 { margin: 0; }
 .settings-body p { margin: 0; }
 .settings-section { display: grid; gap: var(--space-3); align-content: start; }
