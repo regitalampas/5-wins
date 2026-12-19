@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { dayXp, levelFromXp, rankLabel, totalXp } from '../src/domain/xp';
+import { RANK_NAMES, dayXp, levelFromXp, rankLabel, totalXp } from '../src/domain/xp';
 import { DEFAULT_SETTINGS, WINS, type Entry, type Log, type WinId } from '../src/domain/types';
 
 const e = (w: WinId): Entry => ({ win: w, deed: 'x', at: '2026-01-01T08:00:00' });
@@ -45,11 +45,15 @@ test('levelFromXp: prestige after level 29', () => {
 });
 
 test('rankLabel', () => {
-  const names = DEFAULT_SETTINGS.rankNames;
-  expect(rankLabel(levelFromXp(0), names)).toBe('Mortal I');
-  expect(rankLabel(levelFromXp(500 * 3 + 35 * 3), names)).toBe('Initiate I');
-  expect(rankLabel(levelFromXp(500 + 535 + 570 + 605), names)).toBe('Initiate II');
-  expect(rankLabel(levelFromXp(500 + 535 + 570 + 605 + 640 + 675), names)).toBe('Hoplite I');
+  expect(rankLabel(levelFromXp(0))).toBe('Mortal I');
+  expect(rankLabel(levelFromXp(500))).toBe('Mortal II');
+  expect(rankLabel(levelFromXp(500 * 3 + 35 * 3))).toBe('Initiate I');
+  expect(rankLabel(levelFromXp(500 + 535 + 570 + 605))).toBe('Initiate II');
+  expect(rankLabel(levelFromXp(500 + 535 + 570 + 605 + 640 + 675))).toBe('Hoplite I');
+});
+
+test('RANK_NAMES are fixed', () => {
+  expect(RANK_NAMES).toEqual(['Mortal', 'Initiate', 'Hoplite', 'Champion', 'Hero', 'Legend', 'Demigod', 'Titan', 'Ascendant', 'Olympian']);
 });
 
 test('totalXp: consecutive Gold days use each day\'s streak count', () => {

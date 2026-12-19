@@ -78,7 +78,6 @@ export function TodayScreen(props: TodayScreenProps) {
         date={shortDate(props.dayKey)}
         streak={streak}
         level={level}
-        rankNames={settings.rankNames}
         yesterday={yesterday}
         onOpenHistory={props.onOpenHistory}
         onBack={props.editing ? props.onBack : undefined}

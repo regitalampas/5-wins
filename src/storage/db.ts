@@ -44,14 +44,7 @@ function normalizeSettings(raw: unknown): Settings | null {
     ? h
     : d.dayStartHour;
 
-  if (raw.rankNames !== undefined && !Array.isArray(raw.rankNames)) return null;
-  const names = (raw.rankNames ?? []) as unknown[];
-  const rankNames = d.rankNames.map((def, i) => {
-    const n = names[i];
-    return typeof n === 'string' && n.trim() !== '' ? n : def;
-  });
-
-  return { deeds, dayStartHour, rankNames };
+  return { deeds, dayStartHour };
 }
 
 function checkEntries(key: string, entries: unknown): string | null {

@@ -61,6 +61,11 @@ export function levelFromXp(xp: number): Level {
   };
 }
 
-export function rankLabel(level: Level, rankNames: string[]): string {
-  return `${rankNames[level.rank]} ${DIVISION_LABELS[level.division - 1]}`;
+export const RANK_NAMES: readonly string[] = [
+  'Mortal', 'Initiate', 'Hoplite', 'Champion', 'Hero',
+  'Legend', 'Demigod', 'Titan', 'Ascendant', 'Olympian',
+];
+
+export function rankLabel(level: Level): string {
+  return `${RANK_NAMES[level.rank]} ${DIVISION_LABELS[level.division - 1]}`;
 }

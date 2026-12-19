@@ -8,7 +8,6 @@ import { Emblem, Laurel } from './emblems';
 export interface StatusBarProps {
   streak: ReturnType<typeof currentStreak>;
   level: Level;
-  rankNames: string[];
   yesterday: WinId[];
   onOpenHistory(): void;
   /** Short date, such as "Sat 19". */
@@ -32,7 +31,7 @@ export function StatusBar(props: StatusBarProps) {
     prev.current = level;
   }, [level]);
 
-  const label = rankLabel(level, props.rankNames);
+  const label = rankLabel(level);
   const streakLabel = `Streak ${streak.count}` + (
     streak.status === 'onTheLine' ? ', on the line'
       : streak.status === 'recharging' ? `, recharging ${streak.recharge} of 3`

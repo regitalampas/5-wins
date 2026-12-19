@@ -84,8 +84,7 @@ export function deedCounts(log: Log, today: DayKey, days = 30): Record<WinId, Re
 
 const cap = (w: WinId) => w[0].toUpperCase() + w.slice(1);
 
-/** `rankNames` is accepted for the caller's signature; no insight uses it yet. */
-export function insights(log: Log, today: DayKey, _rankNames?: string[]): string[] {
+export function insights(log: Log, today: DayKey): string[] {
   const WINDOW = 30;
   const keys = windowDays(log, today, WINDOW);
   const d = keys.length;

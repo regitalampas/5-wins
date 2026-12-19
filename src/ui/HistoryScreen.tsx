@@ -133,9 +133,9 @@ export function HistoryScreen(props: HistoryScreenProps) {
       </div>
     );
   } else if (tab === 'trends') {
-    panel = <TrendsView log={log} today={today} rankNames={props.settings.rankNames} />;
+    panel = <TrendsView log={log} today={today} />;
   } else {
-    panel = <HallView log={log} today={today} rankNames={props.settings.rankNames} />;
+    panel = <HallView log={log} today={today} />;
   }
 
   return (

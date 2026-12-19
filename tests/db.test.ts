@@ -17,9 +17,7 @@ describe('storage', () => {
     expect(a.log).toEqual({});
     expect(a.settings).toEqual(DEFAULT_SETTINGS);
     a.settings.deeds.physical.push('mutated');
-    a.settings.rankNames[0] = 'mutated';
     expect(DEFAULT_SETTINGS.deeds.physical).not.toContain('mutated');
-    expect(DEFAULT_SETTINGS.rankNames[0]).toBe('Mortal');
   });
 
   it('round-trips days and settings; empty array deletes the key', async () => {
@@ -37,14 +35,22 @@ describe('storage', () => {
 
   it('fills missing and invalid settings fields from defaults', async () => {
     await saveSettings({
-      deeds: { physical: ['Swim'] }, dayStartHour: 12, rankNames: ['A', '', 'C'],
+      deeds: { physical: ['Swim'] }, dayStartHour: 12,
     } as never);
     const { settings } = await loadState();
     expect(settings.deeds.physical).toEqual(['Swim']);
     expect(settings.deeds.heart).toEqual(DEFAULT_SETTINGS.deeds.heart);
     expect(settings.dayStartHour).toBe(3);
-    expect(settings.rankNames).toHaveLength(10);
-    expect(settings.rankNames.slice(0, 4)).toEqual(['A', 'Initiate', 'C', 'Champion']);
+  });
+
+  it('ignores saved rankNames', async () => {
+    await saveSettings({
+      deeds: { physical: ['Swim'] }, dayStartHour: 12, rankNames: ['A', '', 'C'],
+    } as never);
+    const { settings } = await loadState();
+    expect('rankNames' in settings).toBe(false);
+    expect(await importJson(file({ settings: { rankNames: 'oops' } }))).toEqual({ ok: true });
+    expect('rankNames' in (await loadState()).settings).toBe(false);
   });
 });
 
@@ -77,7 +83,6 @@ describe('export and import', () => {
     await importJson(file({ settings: { dayStartHour: 2 } }));
     const { settings } = await loadState();
     expect(settings.dayStartHour).toBe(2);
-    expect(settings.rankNames).toEqual(DEFAULT_SETTINGS.rankNames);
   });
 
   const bad: [string, string][] = [

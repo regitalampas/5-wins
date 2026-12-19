@@ -7,7 +7,6 @@ import { WINS, type DayKey, type Log, type WinId } from '../domain/types';
 export interface TrendsViewProps {
   log: Log;
   today: DayKey;
-  rankNames: string[];
 }
 
 const WEEKS = 12;
@@ -72,12 +71,12 @@ function Sparkline({ values, color }: { values: number[]; color: string }) {
   );
 }
 
-export function TrendsView({ log, today, rankNames }: TrendsViewProps) {
+export function TrendsView({ log, today }: TrendsViewProps) {
   if (countedDays(log, today) < 7) {
     return <p className="body trends-empty">Trends start after a week.</p>;
   }
 
-  const lines = insights(log, today, rankNames);
+  const lines = insights(log, today);
   const rates = weeklyRates(log, today, WEEKS);
   const lastWeekDays = countedDays(log, today, 7);
   const misses = weekdayMisses(log, today, WEEKDAY_DAYS);

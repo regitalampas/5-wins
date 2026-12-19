@@ -16,7 +16,6 @@ export type Log = Record<DayKey, Entry[]>;
 export interface Settings {
   deeds: Record<WinId, string[]>;
   dayStartHour: number;
-  rankNames: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -28,8 +27,4 @@ export const DEFAULT_SETTINGS: Settings = {
     heart: ['Call grandma', 'Time with my girlfriend', 'Talk to a stranger', 'Give a compliment'],
   },
   dayStartHour: 3,
-  rankNames: [
-    'Mortal', 'Initiate', 'Hoplite', 'Champion', 'Hero',
-    'Legend', 'Demigod', 'Titan', 'Ascendant', 'Olympian',
-  ],
 };

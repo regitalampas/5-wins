@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { FW } from '../fivewins';
-import { DEFAULT_SETTINGS, WINS, type DayKey, type Log, type Settings, type WinId } from '../domain/types';
+import { WINS, type DayKey, type Log, type Settings, type WinId } from '../domain/types';
 import { exportJson, importJson, loadState, saveSettings } from '../storage/db';
 
 export interface SettingsScreenProps {
@@ -19,7 +19,7 @@ const HOURS = [0, 1, 2, 3, 4, 5, 6];
 
 const slots = (list: string[]) => Array.from({ length: MAX_DEEDS }, (_, i) => list[i] ?? '');
 
-/** Turn the draft into settings that are always usable: no blank deeds, no blank ranks. */
+/** Turn the draft into settings that are always usable: no blank deeds. */
 function clean(draft: Settings, previous: Settings): Settings {
   const deeds = {} as Record<WinId, string[]>;
   for (const win of WINS) {
@@ -27,8 +27,7 @@ function clean(draft: Settings, previous: Settings): Settings {
     // A win keeps at least one deed.
     deeds[win] = list.length > 0 ? list : previous.deeds[win];
   }
-  const rankNames = DEFAULT_SETTINGS.rankNames.map((def, i) => draft.rankNames[i]?.trim() || def);
-  return { deeds, dayStartHour: draft.dayStartHour, rankNames };
+  return { deeds, dayStartHour: draft.dayStartHour };
 }
 
 function Editor(props: { settings: Settings; onSaved(s: Settings): void }) {
@@ -36,7 +35,6 @@ function Editor(props: { settings: Settings; onSaved(s: Settings): void }) {
   const [draft, setDraft] = useState<Settings>(() => ({
     deeds: Object.fromEntries(WINS.map((w) => [w, slots(settings.deeds[w])])) as Record<WinId, string[]>,
     dayStartHour: settings.dayStartHour,
-    rankNames: [...settings.rankNames],
   }));
   const [note, setNote] = useState('');
 
@@ -44,10 +42,6 @@ function Editor(props: { settings: Settings; onSaved(s: Settings): void }) {
   const setDeed = (win: WinId, i: number, text: string) => {
     edited();
     setDraft((d) => ({ ...d, deeds: { ...d.deeds, [win]: d.deeds[win].map((x, j) => (j === i ? text : x)) } }));
-  };
-  const setRank = (i: number, text: string) => {
-    edited();
-    setDraft((d) => ({ ...d, rankNames: d.rankNames.map((x, j) => (j === i ? text : x)) }));
   };
 
   async function save() {
@@ -103,13 +97,6 @@ function Editor(props: { settings: Settings; onSaved(s: Settings): void }) {
           ))}
         </div>
         <p className="small note">Wins logged before this hour count toward the day before.</p>
-      </section>
-
-      <section className="settings-section">
-        <h2 className="heading">Rank names</h2>
-        {draft.rankNames.map((name, i) => (
-          <FW.Field key={i} label={`Rank ${i + 1}`} value={name} onChange={(t) => setRank(i, t)} />
-        ))}
       </section>
 
       <div className="settings-save">
