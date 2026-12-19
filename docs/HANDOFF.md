@@ -25,3 +25,5 @@ We're iterating on the UI of **5 wins**, my mobile PWA for logging five daily wi
 - Rank-up doesn't add a detail to the figure (it lives in the bundle).
 - Long custom rank names get ellipsized and hide the division numeral.
 - Android maskable icon may clip.
+
+**Round 1 UI brainstorm in progress:** read `docs/superpowers/specs/2026-12-19-ui-iteration-notes.md` for Regi's comments, the standing design-system rule, what's decided (the climb) and the open questions in order.
