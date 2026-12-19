@@ -1,0 +1,90 @@
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/tokens.css">
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/components/bundle.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(1, 360px); gap: 24px; }
+  .cap h3 { margin: 10px 0 2px; } .cap p { margin: 0 0 8px; }
+  .phone { position: relative; width: 360px; height: 720px; overflow: hidden; }
+  .phone .today { position: relative; display: grid; grid-template-rows: auto 1fr auto; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); }
+  .phone .today > .fw-ascent { min-height: 0; padding: 0 var(--space-3); }
+  .phone .today > .fw-dock { position: relative; }
+  ._sb { display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-4) 0; }
+
+  /* The panel: a piece of the climb night inside the gold screen, so the gold marks read. */
+  .gp { background: var(--ground-deep); color: var(--ink); padding: var(--space-5) var(--space-4) var(--space-4); display: grid; gap: var(--space-4); }
+  .gp .big { font-family: var(--font-display); font-weight: 600; font-size: 104px; line-height: .9; color: var(--gold); margin: 0; }
+  .gp .head { display: grid; gap: var(--space-1); }
+  .gp .head p { margin: 0; }
+  .gp .lbl { color: var(--ink-muted); margin: 0 0 var(--space-2); }
+  .gp .week { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: var(--space-1); }
+  .gp .week .d { color: var(--ink-muted); }
+  .gp .week .d.is-today { color: var(--ink); font-weight: 600; }
+  .gp hr { border: 0; height: 1px; background: var(--line); margin: 0; }
+  .gp .proj { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2); align-items: center; }
+  .gp .proj p { margin: 0; }
+  .gp .label { text-transform: none; letter-spacing: normal; }
+  .gp .proj .emblem { color: var(--ink); }
+  .gp .proj .small { color: var(--ink-muted); }
+
+  /* A: bottom sheet, rises from the dock like the deed sheet. */
+  .scrimA { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; background: rgba(16,7,8,.3); }
+  .scrimA .gp { width: 100%; }
+  .scrimA.in .gp { animation: up 320ms cubic-bezier(.2,.8,.2,1) both; }
+  /* B: centred panel. */
+  .scrimB { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; padding: var(--space-4); background: rgba(16,7,8,.3); }
+  .scrimB .gp { width: 100%; }
+  .scrimB.in .gp { animation: rise 320ms cubic-bezier(.2,.8,.2,1) both; }
+  .scrimA.in, .scrimB.in { animation: fade 320ms both; }
+  @keyframes up { from { transform: translateY(100%); } }
+  @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+  @keyframes fade { from { background: rgba(16,7,8,0); } }
+  .controls { margin-top: 10px; } .controls button { font: inherit; padding: 4px 10px; cursor: pointer; }
+</style>
+
+<h2>The Gold pop-up (locked: B)</h2>
+<p class="subtitle">Shows once, after the fifth win, when the gold turn has finished. Example: streak 11, five Gold days this week (Wed was 3 wins), Mortal II. The projection uses your pace over the last two weeks. "Replay" runs the entrance again.</p>
+
+<div class="grid">
+  <div class="phone" id="pb"></div>
+</div>
+<div class="controls"><button onclick="window.__replay()">Replay</button></div>
+
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react-dom.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/bundle.js"></script>
+<script>
+(function () {
+  const h = React.createElement, FW = window.FiveWins;
+  const ALL = ['mental', 'physical', 'spiritual', 'financial', 'heart'];
+  const circle = (cx, cy, r) => `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`;
+  const LAMP = [
+    'M9 27C9 23 15 21 23 21C30 21 36 22.5 40 24.5L46 23.5L43.5 29.5C39.5 33 32 35 23 35C15 35 9 32 9 27Z' + circle(22, 26.5, 2.4),
+    circle(6.5, 27, 4.5) + circle(6.5, 27, 2), 'M17 34.5H30L32 40H15Z',
+    'M43.5 6C47 11.5 47.5 15.5 45.8 18.6C44.8 20.4 42.6 20.6 41.5 18.8C39.8 16 40.6 11.5 43.5 6Z',
+  ];
+  const Lamp = () => h('svg', { className: 'emblem', width: 32, height: 32, viewBox: '0 0 48 48' },
+    LAMP.map((d, i) => h('path', { key: i, fill: 'currentColor', fillRule: 'evenodd', d })));
+  const WEEK = [['M', ALL], ['Tu', ALL], ['W', ['physical', 'mental', 'heart']], ['Th', ALL], ['F', ALL], ['Sa', ALL, true], ['Su', null]];
+
+  const Panel = () => h('section', { className: 'gp', 'data-theme': 'climb', role: 'dialog', 'aria-label': 'Gold day' },
+    h('div', { className: 'head' }, h('p', { className: 'big' }, '11'), h('p', { className: 'heading' }, 'Gold days in a row')),
+    h('div', null,
+      h('div', { className: 'week' },
+        WEEK.map(([d, o]) => h(FW.DayMark, { key: d, order: o || [], future: !o, size: 32 })),
+        WEEK.map(([d, , t]) => h('span', { key: d + 'l', className: 'small d' + (t ? ' is-today' : '') }, d)))),
+    h('hr'),
+    h('div', { className: 'proj' }, h(Lamp), h('p', { className: 'body' }, 'Initiate in about 9 days')),
+    h(FW.Button, { onClick: () => {} }, 'Close'));
+
+  const Phone = ({ v, n }) => h('div', { className: 'today', 'data-theme': 'gold' },
+    h('header', { className: '_sb' }, h('span', { className: 'heading' }, 'Sat 19'), h('span', { className: 'heading' }, '11')),
+    h(FW.Ascent, { order: ALL }),
+    h(FW.WinDock, { done: ALL, onPress: () => {} }),
+    h('div', { key: n, className: (v === 'a' ? 'scrimA' : 'scrimB') + ' in' }, h(Panel)));
+
+  let n = 0;
+  const rb = ReactDOM.createRoot(document.getElementById('pb'));
+  const render = () => { rb.render(h(Phone, { v: 'b', n })); };
+  window.__replay = () => { n++; render(); };
+  render();
+})();
+</script>
