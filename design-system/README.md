@@ -62,6 +62,7 @@ One typeface, Commissioner, drawn by the Greek designer Kostas Bartsokas. It has
 Solid silhouettes on a 48px grid with details cut out of them, after Greek black-figure pottery. Unlit, a dock slab stays `coal` and its symbol takes the win color. Done, it flips: the slab takes the win color and the symbol goes dark. Coal still means not done.
 
 - Smallest size is 24px. No outline versions and no emoji.
+- The app icon is the Olympian look as a headshot: the star, halo, head and upper cloak in `ink` with grain, on `ground`, drawn by the app's own figure code. It replaces the stair in `assets/Mark/app-icon.svg` as the Home Screen icon (Regi's call, 20 Dec 2026). The maskable icon frames the same headshot with more room, so Android's crop keeps it whole.
 - The five symbols are the whole set, plus two icons drawn the same way: a solid block arrow for back (and month navigation), and an 8-tooth cog with its centre cut out for settings. For anything else use a word, or a day mark for history.
 - In code use `Sigil`, which takes its color from the text. The SVG files under `assets/Sigils` are marble and only work on `ground`, `ground-deep` and `coal`.
 
