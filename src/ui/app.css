@@ -10,6 +10,9 @@ html, body {
   touch-action: pan-x pan-y;
 }
 
+/* The notch and the home bar, as two names. */
+:root { --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+
 /* The screens pad for the notch and home bar inside their full height, not on top of it. */
 .today, .history, .settings, .history-panel, .settings-body { box-sizing: border-box; }
 
@@ -28,11 +31,14 @@ html, body {
   height: 100%;
   min-height: 600px;
   overflow: hidden;
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  padding: var(--safe-top) 0 0;
   background: var(--ground);
   color: var(--ink);
   transition: background-color 1200ms;
 }
+/* The slabs run down under the home bar, so no strip of ground shows below the dock.
+   The sigil stays centred in the part above it. */
+.today .fw-slabbtn { height: calc(var(--slab) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); }
 .today > .fw-ascent { min-height: 0; padding: 0 var(--space-3); }
 .today > .fw-dock { position: relative; }
 /* An inline line between the ascent and the dock; no pop-up. */
@@ -40,7 +46,7 @@ html, body {
   position: absolute;
   left: var(--space-3);
   right: var(--space-3);
-  bottom: calc(env(safe-area-inset-bottom) + 124px); /* just above the dock */
+  bottom: calc(var(--safe-bottom) + 124px); /* just above the dock */
   margin: 0;
   text-align: center;
   color: var(--ink-muted);
@@ -200,7 +206,7 @@ button.back:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px
   height: 100%;
   /* The back and settings row and the tabs stay put; only the panel scrolls. */
   overflow: hidden;
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--safe-top);
   background: var(--ground);
   color: var(--ink);
 }
@@ -241,11 +247,16 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
 .history-panel {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-5) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  padding: var(--space-5) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
 }
-/* Pillars take the height the screen leaves them. 714px is the fixed height of everything
-   else on the Month tab at 844px tall, minus the 130px the pillars get there. */
-.history-month { display: grid; gap: var(--space-5); align-content: start; --ph: clamp(100px, calc(100dvh - 714px), 180px); }
+/* Pillars take the height the screen leaves them, so the Month tab never scrolls on a phone.
+   682px is the fixed height of everything else on the Month tab, notch and home bar aside. */
+.history-month {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  --ph: clamp(72px, calc(100dvh - 682px - var(--safe-top) - var(--safe-bottom)), 180px);
+}
 
 .month-nav { display: flex; justify-content: space-between; align-items: center; }
 .month-nav > :first-child { margin-left: calc(-1 * var(--space-2)); }
@@ -390,7 +401,7 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
   height: 100%;
   /* The back row stays put; only the body scrolls. */
   overflow: hidden;
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--safe-top);
   background: var(--ground);
   color: var(--ink);
 }
@@ -400,7 +411,7 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
   align-content: start;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-2) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  padding: var(--space-2) var(--space-4) calc(var(--space-5) + var(--safe-bottom));
 }
 .settings-body h1, .settings h2, .settings h3 { margin: 0; }
 .settings-body p { margin: 0; }
