@@ -1,6 +1,6 @@
 # UI iteration: brainstorm notes
 
-Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up.
+Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top (year, icons, tabs).
 
 Running record of Regi's UI comments after first using the app on the iPhone, and what's been decided. A fresh session should read this, then continue the brainstorm from "Open questions".
 
@@ -101,13 +101,23 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - Rejected: a bottom sheet rising from the dock.
 - For the build: focus moves to Close when it opens and back to the stair when it closes; Escape and a scrim tap close it; `role="dialog"` with a label; the week marks need screen-reader text (e.g. "Monday, Gold"). Reduce Motion: appears at once. Its relation to the unlabelled streak number top-right is untouched.
 
+### History top: year, back arrow, gear, tabs (items 6, 8, 9)
+- **Locked by Regi** (option B). Working reference: `docs/superpowers/mockups/history-top.html` (needs the preview server on :4173; the locked one is the right-hand phone).
+- **Year (6):** always shown, on its own line under the month name: Commissioner 600, 17px, `ink-muted`, `space-1` below the name. Beside the name it won't fit for long months next to the Gold count. Applies to Month and Pillars. `FW.Month` renders the name itself, so the build needs a bundle change or an app-side line (the mockup fakes it with `::after`); `monthName` drops the year inside the current year, so the label logic changes too.
+- **Earlier months (6):** unchanged. ← and → already exist (and swipe) and show only when there are wins in an earlier/later month; Regi hadn't seen them because his log starts in December.
+- **Back and Settings (8):** icon buttons, 28px icons in `ink` in a `target-min` button, no underline, `aria-label` "Back" / "Settings". Back is a plain solid block arrow pointing left (48 grid: `M4 24 21 9V18.5H44V29.5H21V39Z`). Settings is a solid 8-tooth cog with its centre cut out (outer r 21, root r 16.5, hole r 7). The month nav uses the same arrow at 20px before "November" (mirrored for →). Should Today's "Back" (editing a past day) use the same arrow: my call, yes.
+- **Tabs (9):** names centred in their quarter (`text-align: center`); nothing else changes. Order is settled under item 11.
+- README overrides Regi approved: icons beyond the five symbols (arrow and gear only); centred tab names (README: "left-align text").
+- Rejected: a spearhead arrow in Champion's style.
+
 ## Open questions, in order
 
 Today:
 4. ~~XP bar clarity (item 2)~~: decided, see "XP gain" above. The written explanation of what XP and ranks mean is left for the Hall/profile tab (item 11).
 5. ~~Gold message and counter (item 7)~~: decided, see "Gold pop-up" above.
 
-History: 6, 8, 9, 10, 11 (needs the web search on game profile tabs). Settings: 12, 13, 14.
+History: ~~6, 8, 9~~ (decided, see "History top"), 10, 11 (needs the web search on game profile tabs).
+- Gold pop-up week start: the pop-up's week runs Mon–Su (from Regi's reference) but the Month grid starts on Sunday. Proposal: start Sunday to match. Not yet answered. Settings: 12, 13, 14.
 
 After the brainstorm: Regi picks approaches, then a design doc (this round is a project: full written design with builder check), README updates, then the writing-plans skill.
 

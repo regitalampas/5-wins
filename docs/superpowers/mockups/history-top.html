@@ -1,0 +1,95 @@
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/tokens.css">
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/components/bundle.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(3, 360px); gap: 24px; }
+  .cap h3 { margin: 10px 0 2px; } .cap p { margin: 0 0 8px; }
+  .phone { position: relative; width: 360px; height: 720px; overflow: hidden; background: var(--ground); color: var(--ink); }
+  .phone .label { text-transform: none; letter-spacing: normal; }
+  .hist { display: grid; grid-template-rows: auto auto 1fr; height: 100%; }
+
+  button.back {
+    appearance: none; border: 0; border-radius: 0; margin: 0; padding: 0 var(--space-2);
+    min-height: var(--target-min); min-width: var(--target-min); background: none; color: var(--ink); cursor: pointer;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+  }
+  button.ico { text-decoration: none; display: grid; place-items: center; padding: 0; }
+  button.ico svg { display: block; }
+  .history-top { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) calc(var(--space-4) - var(--space-2)) 0; }
+  .tabs { display: flex; gap: var(--seam); padding: 0 var(--space-4); }
+  button.tab {
+    appearance: none; flex: 1; margin: 0; padding: 0; min-height: var(--target-min); border: 0;
+    border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink-muted); text-align: left; cursor: pointer;
+  }
+  .centred button.tab { text-align: center; }
+  button.tab.on { color: var(--ink); border-bottom: 3px solid var(--ink); }
+  .panel { padding: var(--space-5) var(--space-4) var(--space-4); display: grid; gap: var(--space-5); align-content: start; }
+  .month-nav { display: flex; justify-content: space-between; align-items: center; }
+  .month-nav > :first-child { margin-left: calc(-1 * var(--space-2)); }
+  .month-nav > :last-child { margin-right: calc(-1 * var(--space-2)); }
+  .month-nav button.back { display: inline-flex; align-items: center; gap: var(--space-1); text-decoration: none; }
+  .yr .fw-month h2::after { content: '2026'; display: block; font-family: var(--font-text); font-weight: 600; font-size: 17px; line-height: 1.2; margin-top: var(--space-1); color: var(--ink-muted); }
+  .month-nav .is-off { color: var(--ink-muted); opacity: .45; cursor: default; }
+</style>
+
+<h2>Top of History: year, back arrow, gear, tabs (items 6, 8, 9). Locked: B</h2>
+<p class="subtitle">Real month from the bundle, December 2026, wins logged in November too. Proposed: the year always shows, on its own line under the month name, small and muted (it won't fit beside September and the gold count); Back and Settings become black-figure icons (solid, details cut out, like the sigils); tab names centre in their quarter. The arrows at the bottom of the month use the same arrow. Tab order stays as now until we get to the Hall (item 11).</p>
+
+<div class="grid">
+  <div class="cap"><h3>Now</h3><p>Words for Back and Settings; tab names sit at the left of each quarter; no year; "← November" only when earlier months have wins.</p></div>
+  <div class="option cap" data-choice="spear" onclick="toggleSelect(this)"><div class="content"><h3>A. Spear-point arrow (rejected)</h3><p>The back arrow is a spearhead pointing left, cut midrib, like Champion's spear. Gear: a solid cog, centre cut out.</p></div></div>
+  <div class="option cap" data-choice="plain" onclick="toggleSelect(this)"><div class="content"><h3>B. Plain solid arrow (locked)</h3><p>A plain block arrow, same solid style. Reads instantly; less Greek.</p></div></div>
+  <div class="phone" id="p0"></div>
+  <div class="phone" id="p1"></div>
+  <div class="phone" id="p2"></div>
+</div>
+
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react-dom.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/bundle.js"></script>
+<script>
+(function () {
+  const h = React.createElement, FW = window.FiveWins;
+  const ALL = ['mental', 'physical', 'spiritual', 'financial', 'heart'];
+  const pick = (n, s) => ALL.slice(s % 5).concat(ALL.slice(0, s % 5)).slice(0, n);
+  const counts = [5, 3, 5, 5, 4, 2, 5, 5, 0, 5, 5, 5, 3, 5, 5, 3, 5, 5, 5];
+  const days = counts.map((n, i) => pick(n, i));
+
+  // 48px grid, solid, details cut (even-odd).
+  const SPEAR = 'M2 24C9 15 16 12.5 24 13.5V34.5C16 35.5 9 33 2 24Z' + 'M9 22.9H21V25.1H9Z' + 'M24 20H46V28H24Z';
+  const PLAIN = 'M4 24 21 9V18.5H44V29.5H21V39Z';
+  function gear() {
+    const n = 8, ro = 21, ri = 16.5, pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, w = Math.PI / n * 0.55;
+      [[ri, a - w * 1.25], [ro, a - w * 0.75], [ro, a + w * 0.75], [ri, a + w * 1.25]].forEach(([r, t]) => pts.push(`${(24 + r * Math.cos(t)).toFixed(1)} ${(24 + r * Math.sin(t)).toFixed(1)}`));
+    }
+    const c = (r) => `M${24 - r} 24A${r} ${r} 0 1 0 ${24 + r} 24A${r} ${r} 0 1 0 ${24 - r} 24Z`;
+    return 'M' + pts.join('L') + 'Z' + c(7);
+  }
+  const GEAR = gear();
+  const Icon = ({ d, size = 28, flip }) => h('svg', { width: size, height: size, viewBox: '0 0 48 48', 'aria-hidden': true, style: flip ? { transform: 'scaleX(-1)' } : undefined },
+    h('path', { d, fill: 'currentColor', fillRule: 'evenodd' }));
+
+  function Hist({ mode }) {
+    const icons = mode !== 'now';
+    const arrow = mode === 'plain' ? PLAIN : SPEAR;
+    const top = h('header', { className: 'history-top' },
+      icons ? h('button', { className: 'back ico', 'aria-label': 'Back' }, h(Icon, { d: arrow }))
+        : h('button', { className: 'back label' }, 'Back'),
+      icons ? h('button', { className: 'back ico', 'aria-label': 'Settings' }, h(Icon, { d: GEAR }))
+        : h('button', { className: 'back label' }, 'Settings'));
+    const tabs = h('div', { className: 'tabs' + (icons ? ' centred' : '') },
+      ['Month', 'Pillars', 'Trends', 'Hall'].map((t, i) => h('button', { key: t, className: 'tab label' + (i === 0 ? ' on' : '') }, t)));
+    const nav = h('nav', { className: 'month-nav' },
+      icons ? h('button', { className: 'back label' }, h(Icon, { d: arrow, size: 20 }), 'November')
+        : h('button', { className: 'back label' }, '← November'),
+      h('span'));
+    return h('div', { className: 'hist' + (icons ? ' yr' : '') }, top, tabs,
+      h('div', { className: 'panel' },
+        h(FW.Month, { name: 'December', length: 31, offset: 2, today: 19, days }),
+        nav));
+  }
+  ['now', 'spear', 'plain'].forEach((m, i) =>
+    ReactDOM.createRoot(document.getElementById('p' + i)).render(h('div', { 'data-theme': 'climb', style: { height: '100%' } }, h(Hist, { mode: m }))));
+})();
+</script>
