@@ -1,0 +1,56 @@
+// What the status bar and the figure show, which runs behind the saved log:
+// gains fly before the bar moves, and a level-up waits for the climb that earned it.
+import type { Level } from '../domain/xp';
+
+export interface Gain {
+  id: number;
+  amount: number;
+  /** The step that win earned (the day's win count after the log). */
+  step: number;
+  /** This log raised the level: its climb is the one that earned the level-up. */
+  levelUp: boolean;
+}
+
+export interface Shown {
+  level: Level;
+  /** The bar sits full, holding a level-up until its climb ends. */
+  full: boolean;
+  /** The true level, which the screen moves to. */
+  target: Level;
+  holdUntilStep: number | null;
+  gains: Gain[];
+}
+
+const above = (a: Level, b: Level) =>
+  a.prestige > b.prestige || (a.prestige === b.prestige && a.index > b.index);
+
+export function shownInit(level: Level): Shown {
+  return { level, full: false, target: level, holdUntilStep: null, gains: [] };
+}
+
+/** Used for undo, edits, Reduce Motion and mount: the true state at once. */
+export const shownReset = shownInit;
+
+export function shownLog(s: Shown, after: Level, amount: number, step: number, id: number): Shown {
+  const levelUp = above(after, s.target);
+  return { ...s, target: after, gains: [...s.gains, { id, amount, step, levelUp }] };
+}
+
+export function shownLand(s: Shown, id: number): Shown {
+  const gain = s.gains.find((g) => g.id === id);
+  if (!gain) return s;
+  const gains = s.gains.filter((g) => g !== gain);
+  if (above(s.target, s.level)) {
+    // Hold until the climb of the win that earned the level-up, which may be this gain or a
+    // later one already logged; never this gain's own climb if it did not cross. Keep an
+    // earlier hold.
+    const earned = [gain, ...gains].find((g) => g.levelUp) ?? gain;
+    return { ...s, gains, full: true, holdUntilStep: s.holdUntilStep ?? earned.step };
+  }
+  return { ...s, gains, level: s.target };
+}
+
+export function shownClimbEnd(s: Shown, step: number): Shown {
+  if (s.holdUntilStep === null || step < s.holdUntilStep) return s;
+  return { ...s, level: s.target, full: false, holdUntilStep: null };
+}

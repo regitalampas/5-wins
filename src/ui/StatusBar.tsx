@@ -4,10 +4,14 @@ import type { currentStreak } from '../domain/streak';
 import { rankLabel, type Level } from '../domain/xp';
 import type { WinId } from '../domain/types';
 import { Emblem, Laurel } from './emblems';
+import { XpNumber } from './XpNumber';
 
 export interface StatusBarProps {
   streak: ReturnType<typeof currentStreak>;
+  /** The level on screen, which can trail the true level while a gain flies. */
   level: Level;
+  /** The bar sits full, holding a level-up until the climb that earned it ends. */
+  full: boolean;
   yesterday: WinId[];
   onOpenHistory(): void;
   /** Short date, such as "Sat 19". */
@@ -20,7 +24,8 @@ const above = (a: Level, b: Level) =>
   a.prestige > b.prestige || (a.prestige === b.prestige && a.index > b.index);
 
 export function StatusBar(props: StatusBarProps) {
-  const { streak, level } = props;
+  const { streak, level, full } = props;
+  const into = full ? level.size : level.into;
 
   // Rank-up: cut the new emblem in when the level rises since the last render.
   // The first render (app load, coming back from another screen) never animates.
@@ -75,10 +80,11 @@ export function StatusBar(props: StatusBarProps) {
           aria-label="Progress to the next division"
           aria-valuemin={0}
           aria-valuemax={level.size}
-          aria-valuenow={level.into}
+          aria-valuenow={into}
         >
-          <span className="xp-fill" style={{ transform: `scaleX(${level.into / level.size})` }} />
+          <span className="xp-fill" style={{ transform: `scaleX(${into / level.size})` }} />
         </span>
+        <XpNumber value={into} size={level.size} />
       </div>
     </header>
   );
