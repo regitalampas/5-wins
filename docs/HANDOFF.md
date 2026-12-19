@@ -1,36 +1,34 @@
-# Handoff: 5 wins — UI review and iteration
+# Handoff: 5 wins, build round 1 UI
 
-Paste this into a fresh Claude Code session in this folder.
+Paste this into a fresh Claude Code session in this folder, after `/clear`.
 
 ---
 
-We're iterating on the UI of **5 wins**, my mobile PWA for logging five daily wins. It's fully built on branch `feat/5-wins`, pushed to https://github.com/regitalampas/5-wins (PR not merged yet; Pages deploys from `main`). I'll look at it on my iPhone and comment on the UI; you make the changes.
+We're building round 1 of the UI for **5 wins**, Regi's mobile PWA for logging five daily wins. The design is approved and the plan is written. Your job is to build it with **subagent-driven development**: you are the orchestrator, and fresh subagents implement and review each task.
 
-**Read first:** `CLAUDE.md`, `design-system/README.md` (all UI must follow it), and the spec `docs/superpowers/specs/2026-12-19-5-wins-design.md`. Skim the code under `src/ui/` as needed; don't re-read the plan.
+**Read first, yourself:**
+- `CLAUDE.md`
+- `design-system/README.md` (already updated with the round 1 rules)
+- the approved design `docs/superpowers/specs/2026-12-19-round-1-ui-design.md`
+- the plan `docs/superpowers/plans/2026-12-19-round-1-ui.md`
 
-**Stack:** Vite + TypeScript, React 18 from the design-system bundle (`window.FiveWins`, typed in `src/fivewins.ts`; `react` is aliased to `src/react.ts`). Data in IndexedDB via idb-keyval. Domain logic in `src/domain/`, screens in `src/ui/` (Today, History with Month/Trends/Hall, Settings), styles in `src/ui/app.css`.
+The notes `docs/superpowers/specs/2026-12-19-ui-iteration-notes.md` hold the reasoning behind each decision. Open them only to settle a question the spec doesn't answer; they win over the spec.
 
-**Run it:** `npm run build && npx vite preview --host --port 4173` → http://localhost:4173/5-wins/ (the Network URL works on my iPhone on the same Wi-Fi). `npm test` runs 76 domain/storage tests; keep them passing.
+**How to run it:**
+1. Invoke `superpowers:subagent-driven-development` and follow it task by task, Tasks 1 to 14 in order. Each implementer gets its task text, the plan's Global Constraints and Review Focus, and the spec path. Each task gets a fresh reviewer before the next one starts, and the whole branch gets a final review at the end.
+2. Run the tasks one at a time, never in parallel. Tasks 6–9 all touch `TodayScreen.tsx`, and every task commits on the same branch.
+3. Tasks with UI need the preview server: `npm run build && npx vite preview --host --port 4173`, then http://localhost:4173/5-wins/. The mockups in `docs/superpowers/mockups/` load the bundle from it. Screenshots use headless Chrome via `playwright-core` with `executablePath` set to the installed Google Chrome (the cached Playwright browsers don't match). Save screenshots to the session scratchpad, not the repo.
+4. Keep `npm test` passing after every task. It ran 76 tests before this round.
 
-**How we work:**
-- Work on `feat/5-wins`. Commit each change I approve with a short message; don't push until I say so.
-- For each comment: make the change, check it at iPhone width (390×844, and 375×667 for tight fits) with a screenshot, then tell me what changed in a sentence or two.
-- Don't touch `design-system/` vendored files except README.md unless I ask; flag it if a request needs a bundle change.
+**Rules from Regi:**
+- Work on `feat/5-wins`. Commit each task. Don't push until Regi says so.
+- Don't edit `design-system/` files except `README.md`. Flag it if something seems to need a bundle change.
 - Never copy anything from `assets/Mood` into the app.
+- Don't reopen locked decisions. Where the spec marks something "builder's default", build it as written. If a task turns up a real conflict with the design, stop and ask Regi. Don't guess.
+- When a request clashes with the design system README: say what the conflict is, let Regi decide, then update the README (see memory "Design system evolves").
 
-**Known open items** (fair game if I bring them up):
-- Save errors show only on Today; Settings/import save failures aren't shown.
-- Unsaved Settings edits are lost on Back.
+**When all 14 tasks are done:** give Regi the Network URL from `vite preview --host` so he can try it on his iPhone. Then list in a few lines what changed per screen, with the screenshots from Task 14. Name any builder's defaults he should look at on the phone first: the timing after a tap, the pop-up waiting for the climb, the Hall opening first, and Settings saving as you type. Then wait for his comments.
+
+**Known open items still open after round 1** (fair game if Regi brings them up):
 - Moving the day start later can hide today's wins until the clock catches up; no hint says so.
-- Rank-up doesn't add a detail to the figure (it lives in the bundle).
-- Long custom rank names get ellipsized and hide the division numeral.
 - Android maskable icon may clip.
-
-**Round 1 UI: design settled, design doc next.** `docs/superpowers/specs/2026-12-19-ui-iteration-notes.md` holds Regi's 14 comments, the standing design-system rule, every locked decision (climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top, Month tab fill, Hall as a profile tab, Settings), each with a reference mockup in `docs/superpowers/mockups/` (they load the real bundle from the preview server on :4173), and the build approach (C: port `Ascent`, `WinDock`, `DeedSheet` and `Month` into `src/ui/` as typed, tested components; the bundle files stay untouched).
-
-**Next steps, in order:**
-1. Use the brainstorming skill's "Written Design": write the full design doc for round 1 at `docs/superpowers/specs/2026-12-19-round-1-ui-design.md`, from the notes (don't reopen locked decisions; the notes' "my call" items go in as the builder's defaults, marked as such).
-2. Run the builder check (fresh subagent with the brainstorming skill's `builder-check-prompt.md`). Settle what the notes answer; bring Regi only what he alone can decide, in one message.
-3. Regi approves the doc. **Nothing gets built before that.**
-4. Update `design-system/README.md` with the round 1 overrides listed in the notes, and commit.
-5. Invoke writing-plans, then implement in this repo on `feat/5-wins` (keep `npm test` passing; check each screen at 390×844 and 375×667).
