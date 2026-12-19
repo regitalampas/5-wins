@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addDays, dayKey, daysBetween, isGold, localIso, logWin, orderOf, undoWin, weekday, weekKeys } from '../src/domain/days';
+import { addDays, dayKey, daysBetween, isGold, localIso, logWin, orderOf, setDeed, undoWin, weekday, weekKeys } from '../src/domain/days';
 import { WINS, type Entry, type Log, type WinId } from '../src/domain/types';
 
 const e = (w: WinId): Entry => ({ win: w, deed: 'x', at: '2026-12-19T08:00:00' });
@@ -41,6 +41,19 @@ test('logWin and undoWin do not mutate their input', () => {
 test('undoWin removes only that win, order kept', () => {
   const log = (['heart', 'mental', 'physical'] as WinId[]).reduce<Log>((l, w) => logWin(l, 'd', e(w)), {});
   expect(orderOf(undoWin(log, 'd', 'mental').d)).toEqual(['heart', 'physical']);
+});
+test('setDeed swaps the deed in place: order, time and other wins kept', () => {
+  const log: Log = { d: [{ ...e('heart'), deed: 'a', at: 't1' }, e('mental')] };
+  const next = setDeed(log, 'd', 'heart', 'b');
+  expect(next.d).toEqual([{ ...e('heart'), deed: 'b', at: 't1' }, e('mental')]);
+  expect(log.d[0].deed).toBe('a');
+});
+test('setDeed marks an edit, and leaves the log alone when nothing changes', () => {
+  const log: Log = { d: [{ ...e('heart'), deed: 'a' }] };
+  expect(setDeed(log, 'd', 'heart', 'b', true).d[0].edited).toBe(true);
+  expect(setDeed(log, 'd', 'heart', 'a')).toBe(log);
+  expect(setDeed(log, 'd', 'mental', 'b')).toBe(log);
+  expect(setDeed(log, 'x', 'heart', 'b')).toBe(log);
 });
 test('isGold needs all five distinct wins', () => {
   expect(isGold(WINS.slice(0, 4).map(e))).toBe(false);

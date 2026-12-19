@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { dayKey, isGold, logWin, undoWin } from '../domain/days';
+import { dayKey, isGold, logWin, setDeed, undoWin } from '../domain/days';
 import type { DayKey, Entry, Log, Settings, WinId } from '../domain/types';
 import { FW } from '../fivewins';
 import { loadGoldShown, loadState, requestPersist, saveDay, saveGoldShown } from '../storage/db';
@@ -183,7 +183,12 @@ function Screens() {
           setState((s) => s && { ...s, goldShown: k });
           saveGoldShown(k).catch((err) => console.error('Could not save the pop-up marker', err));
         }}
-        onLog={(e: Entry) => { const k = target(); change(k, logWin(logRef.current, k, e)); }}
+        onLog={(e: Entry) => {
+          const k = target();
+          // A win already logged that day takes the new deed in place.
+          const had = (logRef.current[k] ?? []).some((x) => x.win === e.win);
+          change(k, had ? setDeed(logRef.current, k, e.win, e.deed, !!e.edited) : logWin(logRef.current, k, e));
+        }}
         onUndo={(w: WinId) => { const k = target(); change(k, undoWin(logRef.current, k, w)); }}
         onOpenHistory={() => setState((s) => s && { ...s, screen: 'history', tab: 'hall' })}
         onBack={() => go('history')}

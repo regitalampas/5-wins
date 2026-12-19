@@ -59,6 +59,16 @@ export function undoWin(log: Log, key: DayKey, win: WinId): Log {
   return { ...log, [key]: day.filter((x) => x.win !== win) };
 }
 
+/** Swaps the deed of a win already logged that day, keeping its place and time. */
+export function setDeed(log: Log, key: DayKey, win: WinId, deed: string, edited = false): Log {
+  const day = log[key];
+  const at = day ? day.findIndex((x) => x.win === win) : -1;
+  if (!day || at < 0 || day[at].deed === deed) return log;
+  const next = day.slice();
+  next[at] = { ...day[at], deed, ...(edited ? { edited: true as const } : {}) };
+  return { ...log, [key]: next };
+}
+
 /** The 7 keys of the week holding `today`, Sunday to Saturday. */
 export function weekKeys(today: DayKey): DayKey[] {
   const sunday = addDays(today, -weekday(today));
