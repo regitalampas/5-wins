@@ -57,6 +57,7 @@ button.fw-deed:focus-visible{outline-offset:-5px}
 @keyframes fw-up{from{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){
   [class^="fw-"],[class*=" fw-"],[class*="fw-"]::before{transition:none!important;animation:none!important}
+}
 
 /* Figure (from the figure-ranks mockup) */
 .fig, .climber { fill: var(--ink); }
