@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { FW } from '../fivewins';
 import { Month } from './Month';
 import { BackArrow, Cog, IconButton } from './icons';
-import type { DayKey, Log, Settings } from '../domain/types';
+import type { DayKey, Log } from '../domain/types';
 import {
   firstMonth, monthCounts, monthDays, monthLength, monthName, monthOf, monthOffset, monthYear, shiftMonth,
   type MonthKey,
@@ -15,7 +15,6 @@ export type HistoryTab = 'hall' | 'month' | 'trends';
 export interface HistoryScreenProps {
   log: Log;
   today: DayKey;
-  settings: Settings;
   tab: HistoryTab;
   onTab(t: HistoryTab): void;
   onEditDay(k: DayKey): void;

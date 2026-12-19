@@ -19,6 +19,8 @@ export interface StatusBarProps {
   date: string;
   /** When set (editing a past day), a back control replaces the day mark. */
   onBack?(): void;
+  /** Editing a past day: bar and number update at once. */
+  instant?: boolean;
 }
 
 const above = (a: Level, b: Level) =>
@@ -37,6 +39,7 @@ export function StatusBar(props: StatusBarProps) {
   const moved = !!last && (last.level.prestige !== level.prestige || last.level.index !== level.index || into !== last.into);
   const drop = !last ? false : !moved ? last.drop
     : last.level.prestige !== level.prestige || last.level.index !== level.index || into < last.into;
+  const noMotion = drop || !!props.instant;
   useLayoutEffect(() => { shownBar.current = { level, into, drop }; });
 
   // Rank-up: cut the new emblem in when the level rises since the last render.
@@ -94,9 +97,9 @@ export function StatusBar(props: StatusBarProps) {
           aria-valuemax={level.size}
           aria-valuenow={into}
         >
-          <span className={drop ? 'xp-fill is-drop' : 'xp-fill'} style={{ transform: `scaleX(${into / level.size})` }} />
+          <span className={noMotion ? 'xp-fill is-drop' : 'xp-fill'} style={{ transform: `scaleX(${into / level.size})` }} />
         </span>
-        <XpNumber value={into} size={level.size} />
+        <XpNumber key={`${level.prestige}-${level.index}`} value={into} size={level.size} instant={props.instant} />
       </div>
     </header>
   );

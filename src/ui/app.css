@@ -163,7 +163,7 @@ html, body {
   white-space: nowrap;
 }
 
-/* Words as controls (no icons beyond sigils). */
+/* Month nav: arrow and month name. */
 button.back {
   appearance: none;
   border: 0;
@@ -228,9 +228,9 @@ button.tab[aria-selected="true"] {
 button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .history-panel { padding: var(--space-5) var(--space-4) var(--space-4); }
-.history-month { display: grid; gap: var(--space-5); align-content: start; }
-/* Pillars take the height the screen leaves them. */
-.history-month { --ph: clamp(100px, calc(100dvh - 714px), 180px); }
+/* Pillars take the height the screen leaves them. 714px is the fixed height of everything
+   else on the Month tab at 844px tall, minus the 130px the pillars get there. */
+.history-month { display: grid; gap: var(--space-5); align-content: start; --ph: clamp(100px, calc(100dvh - 714px), 180px); }
 
 .month-nav { display: flex; justify-content: space-between; align-items: center; }
 .month-nav > :first-child { margin-left: calc(-1 * var(--space-2)); }

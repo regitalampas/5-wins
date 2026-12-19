@@ -20,9 +20,6 @@
 .is-lit>.fw-tread-sheen{opacity:.28}
 [data-theme="gold"] .is-lit>.fw-tread-lit{fill:var(--on-win)}
 [data-theme="gold"] .is-lit>.fw-tread-sheen{opacity:0}
-.fw-figure{fill:var(--ink);transition:transform 800ms cubic-bezier(.4,0,.1,1) 200ms,fill 900ms}
-.fw-fold{fill:none;stroke:var(--coal);stroke-width:.9;opacity:.55}
-[data-theme="gold"] .fw-fold{stroke:var(--light)}
 
 .fw-dock{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--seam)}
 .fw-slabbtn{position:relative;height:var(--slab);min-width:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2);align-items:center;justify-content:center;background:var(--coal);overflow:hidden}
@@ -51,7 +48,6 @@ button.fw-deed:hover{background:var(--ground)}
 button.fw-deed:active,button.fw-deed.is-done{background:var(--w);color:var(--on-win)}
 button.fw-deed:focus-visible{outline-offset:-5px}
 .fw-sheet form{display:grid;gap:var(--space-3)}
-.fw-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .fw-scrim{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;background:rgba(16,7,8,.55)}
 .fw-scrim>.fw-sheet{width:100%;animation:fw-up 320ms cubic-bezier(.2,.8,.2,1)}
 @keyframes fw-up{from{transform:translateY(100%)}}

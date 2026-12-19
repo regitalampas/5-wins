@@ -43,6 +43,7 @@ export function GoldPopup({ streak, today, log, level, onClose }: GoldPopupProps
         ref={panel}
         className="gp"
         data-theme="climb"
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${id}n ${id}l`}

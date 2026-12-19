@@ -125,7 +125,6 @@ function Screens() {
         <HistoryScreen
           log={log}
           today={today}
-          settings={settings}
           tab={tab}
           onTab={(t) => setState((s) => s && { ...s, tab: t })}
           onEditDay={(k) => go(k < today ? { edit: k } : 'today')}

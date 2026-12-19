@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 export interface XpNumberProps {
   value: number;
   size: number;
+  /** Show the value at once, with no count-up (editing a past day). */
+  instant?: boolean;
 }
 
 const COUNT_MS = 480;
@@ -12,14 +14,14 @@ function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function XpNumber({ value, size }: XpNumberProps) {
+export function XpNumber({ value, size, instant }: XpNumberProps) {
   const [shown, setShown] = useState(value);
   const from = useRef(value);
 
   useEffect(() => {
     const a = from.current, b = value;
     if (a === b) return;
-    if (b < a || prefersReducedMotion()) {
+    if (b < a || instant || prefersReducedMotion()) {
       from.current = b;
       setShown(b);
       return;
@@ -35,7 +37,7 @@ export function XpNumber({ value, size }: XpNumberProps) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [value]);
+  }, [value, instant]);
 
   return (
     <span className="xp-n" role="img" aria-label={`${value} of ${size} XP`}>

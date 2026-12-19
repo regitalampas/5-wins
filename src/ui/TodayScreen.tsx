@@ -191,6 +191,7 @@ export function TodayScreen(props: TodayScreenProps) {
         yesterday={yesterday}
         onOpenHistory={props.onOpenHistory}
         onBack={props.editing ? props.onBack : undefined}
+        instant={!!props.editing}
       />
       <Ascent
         order={order}

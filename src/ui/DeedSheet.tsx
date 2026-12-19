@@ -17,7 +17,7 @@ export function DeedSheet({ win, deeds, logged, onLog, onUndo }: DeedSheetProps)
   const name = WIN_NAMES[win];
   const list = logged && !deeds.includes(logged) ? deeds.concat(logged) : deeds;
   return (
-    <section className="fw-sheet" style={winFill(win)} role="dialog" aria-modal="true" aria-label={`${name} win`}>
+    <section className="fw-sheet" tabIndex={-1} style={winFill(win)} role="dialog" aria-modal="true" aria-label={`${name} win`}>
       <header>
         <FW.Sigil win={win} size={88} />
         <h2 className="title">{name}</h2>
