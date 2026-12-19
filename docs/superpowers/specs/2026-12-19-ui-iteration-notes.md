@@ -1,6 +1,6 @@
 # UI iteration: brainstorm notes
 
-Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top (year, icons, tabs), Month tab fill.
+Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top (year, icons, tabs), Month tab fill, Hall.
 
 Running record of Regi's UI comments after first using the app on the iPhone, and what's been decided. A fresh session should read this, then continue the brainstorm from "Open questions".
 
@@ -118,22 +118,30 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - Fits the README ("History is the month and the pillars"); no override.
 - Rejected: the chosen day's deeds under the month (changes what a tap does); a bigger month.
 
+### Hall as a profile tab (item 11)
+- **Locked by Regi** ("this is good"). Working reference: `docs/superpowers/mockups/hall.html` (needs the preview server on :4173; two phones: Mortal II three weeks in, Legend I about five months on; tap a figure in Ranks).
+- **Tabs:** Hall, Month, Trends. Hall is first and opens by default (my call: it's the first tab); Trends last.
+- **Avatars: only seen, never chosen** (Regi). The figure on Today always wears the current rank's look. No setting, nothing stored.
+- **1. You now:** the figure in its current rank look in the Ready pose, back view, with texture and worn grain (150 wide, scale 1.1), centred. Under it the rank emblem (32px) and "Mortal II" (`heading`); laurels beside the name at prestige. The XP bar at full content width (4px tall, `line` track, `ink` fill), then one row: "340 / 535" on the left (the locked XP number style) and "Initiate about 9 days" on the right (`small`, `ink-muted`), using the Gold pop-up's projection.
+- **2. Ranks:** a `label` heading in `ink-muted`; all ten figure looks in two rows of five (Ready pose, same drawing as Today). Earned looks in `ink` with texture and grain; not yet earned are flat `coal` silhouettes (no cuts). Each look is a button; the chosen one gets a 3px `ink` underline (like the tabs). Under the grid one line for the chosen look: its emblem (32px, `coal` if not earned), its name (`label`), and under the name (`small`, `ink-muted`): "Now, Mortal II" for the current rank, "Reached 14 Jan" for an earned one (the first rank says "Day one, 1 Dec"), "about 6 weeks at your pace" for a future one. Opens on the next rank. Then a `line` divider and one `small` `ink-muted` line: "10 XP a win. A Gold day adds a bonus that grows with your streak."
+- **Time to a rank (my calls):** the Gold pop-up's projection (XP still needed ÷ average XP a day over the last 14 days, rounded up): "about N days" up to 21 days, "about N weeks" up to 13 weeks, "about N months" beyond. Under 7 days of history: "Keep logging to see your next rank" in the You now row, and no estimate on future looks.
+- **3. Records:** a `label` heading; three columns, each a big number (Commissioner Flare 600, 40px, tabular) over a `small` `ink-muted` label: longest streak (Gold days in a row, ever), Gold days (all time), best month (short month name with the most Gold days; the latest wins a tie, my call). Records count wins only.
+- Fits the README: records are numbers, not badges, so "rank emblems are the only badges" holds. Figures in the Hall are the locked per-rank looks; no new override.
+- Research behind it: Web search done (sources: EA player profiles and leagues; MTG Arena profile on draftsim.com; League of Legends summoner profile; RoyaleAPI achievement badges; blog.duolingo.com/achievement-badges; a Contra post on habit-app gamification; psychologyofgames.com on the overjustification effect; Frontiers in Psychology 2024 on gamified fitness apps; MIT Technology Review "Toy psychology"). Takeaways: rank and progress to the next rank lead the screen; achievements are either all shown (earned and upcoming) or a few pinned; Duolingo moved badges out of being "buried in the profile" and added personal records (longest streak, most XP in a day); wearable looks get their own area apart from stats; detail stats sit a tap away; game elements should sit on top of real progress; evidence that badges harm motivation is weak, the risk is rewarding anything other than the real behaviour, so achievements count wins only.
+- For the build: the "Reached" date needs the day each rank was first reached, recomputed from the log like XP (no new stored data). Screen readers: each look is a button labelled with its name and ", not yet earned"; the figures are `aria-hidden`; the bar keeps its progressbar role. Grain must not be fixed to the screen. At 375×667 the Hall scrolls; that's fine (it isn't Month).
+- Rejected: choosing which earned look the figure wears on Today.
+
 ## Open questions, in order
 
 Today:
 4. ~~XP bar clarity (item 2)~~: decided, see "XP gain" above. The written explanation of what XP and ranks mean is left for the Hall/profile tab (item 11).
 5. ~~Gold message and counter (item 7)~~: decided, see "Gold pop-up" above.
 
-History: ~~6, 8, 9~~ (decided, see "History top"), ~~10~~ (decided, see "Month tab fill"), 11 **in progress** (below).
+History: ~~6, 8, 9~~ (decided, see "History top"), ~~10~~ (decided, see "Month tab fill"), ~~11~~ (decided, see "Hall as a profile tab").
 
-**Item 11, Hall as a profile tab: in progress, nothing locked.**
-- Web search done (sources: EA player profiles and leagues; MTG Arena profile on draftsim.com; League of Legends summoner profile; RoyaleAPI achievement badges; blog.duolingo.com/achievement-badges; a Contra post on habit-app gamification; psychologyofgames.com on the overjustification effect; Frontiers in Psychology 2024 on gamified fitness apps; MIT Technology Review "Toy psychology"). Takeaways: rank and progress to the next rank lead the screen; achievements are either all shown (earned and upcoming) or a few pinned; Duolingo moved badges out of being "buried in the profile" and added personal records (longest streak, most XP in a day); wearable looks get their own area apart from stats; detail stats sit a tap away; game elements should sit on top of real progress; evidence that badges harm motivation is weak, the risk is rewarding anything other than the real behaviour, so achievements count wins only.
-- Proposed to Regi, top to bottom (not yet answered): (1) **You now:** the figure in its current rank look, rank and division, the XP bar with the locked "340 / 535" number, laurels. (2) **The ranks:** all ten figure looks in a row, earned in ink, the rest as coal silhouettes; tapping one shows its name and roughly when it comes (e.g. "Hoplite: about 6 weeks of Gold days"); one line explaining XP: "10 XP a win. A Gold day adds a bonus that grows with your streak." (3) **Records, not badges:** longest streak, total Gold days, best month.
-- Tabs become Hall, Month, Trends (Hall first, Trends last; Pillars already folded into Month).
-- Clash flagged: README "rank emblems are the only badges". Records are numbers, so they stay inside the rule; real badge icons would need an override.
-- **Open question to Regi, waiting:** "unlocked avatars (figure looks)": does he want to choose which unlocked look the figure wears on Today, or only see them in the Hall as a record? Choosing means a setting and storing the pick. Then mock the Hall in the visual companion.
-- Gold pop-up week start: the pop-up's week runs Mon–Su (from Regi's reference) but the Month grid starts on Sunday. Proposal: start Sunday to match. Asked once, not yet answered.
-- Gold pop-up week start: the pop-up's week runs Mon–Su (from Regi's reference) but the Month grid starts on Sunday. Proposal: start Sunday to match. Not yet answered. Settings: 12, 13, 14.
+- **Gold pop-up week start: waiting on Regi.** The pop-up's week runs Mon–Su (from Regi's reference) but the Month grid starts on Sunday. Proposal: start Sunday to match.
+
+Settings: 12, 13, 14 **next**.
 
 After the brainstorm: Regi picks approaches, then a design doc (this round is a project: full written design with builder check), README updates, then the writing-plans skill.
 
