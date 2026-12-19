@@ -1,6 +1,6 @@
 # UI iteration: brainstorm notes
 
-Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours.
+Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain.
 
 Running record of Regi's UI comments after first using the app on the iPhone, and what's been decided. A fresh session should read this, then continue the brainstorm from "Open questions".
 
@@ -34,11 +34,11 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 
 ## Findings so far
 
-- **XP now:** 10 XP per win. A Gold day adds 20 × (1 + 0.05 × streak), capped at 40, so a Gold day is 70–90 XP. Level sizes are 500 + 35n XP, so Mortal I takes about 7 Gold days. One win moves the 160px bar about 2% (≈3px): that's why gain is invisible. (`src/domain/xp.ts`)
+- **XP now:** 10 XP per win. A Gold day adds 20 × (1 + 0.05 × streak), capped at 40, so a Gold day is 70–90 XP. Level sizes are 500 + 35n XP, so Mortal I takes about 7 Gold days. One win moves the bar about 2%; the bar is 80×4px (`space-6 + space-3` by `space-1`), so that is ≈1.5px: that's why gain is invisible. (`src/domain/xp.ts`)
 - **Previous months already exist:** ← → buttons and a sideways swipe in Month and Pillars, but they only show once there are wins in an earlier month. The year shows only outside the current year. (`src/ui/HistoryScreen.tsx`, `src/ui/monthView.ts`)
 - **A gold counter partly exists:** the number top-right on Today is the Gold-day streak, and the Month header counts Gold days this month. Neither is labelled. Item 7 should build on these, not duplicate them.
 - **Bundle-owned pieces:** the figure, its climb transition, the beam/slab light, the dock slabs and the deed sheet are drawn by the vendored bundle (`design-system/components/bundle.js`, plain readable JS, 15 KB). Items 1, 3, 4 and 5 need either a bundle change or an app-side replacement. The handoff says to flag bundle changes. Regi has seen this and allowed the features; the how (edit the bundle vs. render app-side) is still to be chosen per item.
-- README rules that round 1 overrides: figure timing 800ms and "no gestures" (item 1, 3), "motion answers a tap and then stops" (item 4), "the turn to gold is the entire celebration / no pop-ups" (item 7), "rank emblems are the only badges" (item 11, achievements).
+- README rules that round 1 overrides: figure timing 800ms and "no gestures" (item 1, 3), "motion answers a tap and then stops" (item 4), "the turn to gold is the entire celebration / no pop-ups" (item 7), "rank emblems are the only badges" (item 11, achievements), "no pop-ups", "use a word only where a picture can't do the job" and "nothing else crosses the axis" (item 2, XP gain).
 
 ## Decided
 
@@ -79,10 +79,20 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - Rejected: tinted coal with a lit top edge on the dock; a dark win-tinted sheet.
 - For the build: check focus rings on the inverted sheet (`focus` is `ink`, which is light) and contrast of `on-win` at reduced strength on each colour; the gold-day sheet becomes oxblood with gold text.
 
+### XP gain (item 2)
+- **Locked by Regi** (option D of four). Working reference: `docs/superpowers/mockups/xp-gain.html` (needs the preview server on :4173; tap a slab to log).
+- Pacing and XP maths unchanged (Regi: "a year to Olympian is appropriate").
+- **Rising gain:** after the slab fills, a "+10" in `ink`, Commissioner Flare 22px semibold, lifts ~10 units off the tapped slab, then flies to the end of the bar's current fill, shrinking to ~0.5× and fading as it lands. In the mockup: 300ms delay, 1100ms flight, `cubic-bezier(.45,0,.2,1)`. The fifth win shows one number, 10 plus the Gold bonus (e.g. "+36" at streak 6).
+- **Number:** "340 / 535" (XP into the level / level size) sits under the bar, always shown: the current value in `ink` semibold, " / size" in `ink-muted`, 13px, tabular figures. It counts up over 480ms (ease-out) as the +10 lands, while the bar fills (existing 480ms transition). It goes under the bar, not beside it, because beside it the rank row would cross the centre axis. The emblem spans the three rows (name, bar, number).
+- Bar size unchanged (80×4px).
+- README overrides Regi approved by choosing D: the flying "+10" is allowed despite "no pop-ups", and may cross the centre axis in flight; the XP number is a word that earns its place ("use a word only where a picture can't do the job").
+- Rejected: a "+10" alone (shows the gain, not where you stand), numbers alone (a ticking number is easy to miss), a full-width bar on top of the dock (still ~7px a win, splits the bar from its rank, crosses the axis).
+- For the build: Reduce Motion skips the flight and the count; the number and bar land at once. Undo: the number and bar drop back at once, no flight. A second win during a flight: each gain flies on its own and the number counts to the latest total. A level-up mid-gain (the bar would pass 100%): open; proposal: the +10 lands, the bar fills to the end, then resets to the new level with the overflow, and the emblem cut plays as now. The number needs a screen-reader label (the progressbar already carries `aria-valuenow`); the flying +10 is `aria-hidden`.
+
 ## Open questions, in order
 
 Today:
-4. **XP bar clarity (item 2), in progress.** Decided: pacing stays as is (Regi: "a year to Olympian is appropriate"); the XP maths does not change. The problem is only that gain is invisible (one win ≈ 2% of the bar, ≈3px). Next: show it. Proposed so far, not yet chosen: a "+10" that rises from the win into the bar, numbers ("340 / 570"), a bigger bar. Show options visually. Ties into the XP explanation above and possibly item 11.
+4. ~~XP bar clarity (item 2)~~: decided, see "XP gain" above. The written explanation of what XP and ranks mean is left for the Hall/profile tab (item 11).
 5. **Gold message and counter (item 7):** wording and placement, building on the existing streak number.
 
 History: 6, 8, 9, 10, 11 (needs the web search on game profile tabs). Settings: 12, 13, 14.
