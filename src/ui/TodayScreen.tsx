@@ -6,6 +6,8 @@ import { levelFromXp, totalXp } from '../domain/xp';
 import { WINS, type DayKey, type Entry, type Log, type Settings, type WinId } from '../domain/types';
 import { StatusBar } from './StatusBar';
 import { Ascent } from './Ascent';
+import { WinDock } from './WinDock';
+import { DeedSheet } from './DeedSheet';
 
 export interface TodayScreenProps {
   /** The day on screen. */
@@ -84,7 +86,7 @@ export function TodayScreen(props: TodayScreenProps) {
         onBack={props.editing ? props.onBack : undefined}
       />
       <Ascent order={order} rank={level.rank} />
-      <FW.WinDock done={order} onPress={setOpen} />
+      <WinDock done={order} onPress={setOpen} />
       <p className="sr-only" aria-live="polite">
         {gold ? 'Five wins. Gold day.' : `${order.length} of 5 wins`}
       </p>
@@ -97,7 +99,7 @@ export function TodayScreen(props: TodayScreenProps) {
           onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}
           onKeyDown={(e) => { if (e.key === 'Escape') setOpen(null); }}
         >
-          <FW.DeedSheet
+          <DeedSheet
             key={open}
             win={open}
             deeds={settings.deeds[open]}
