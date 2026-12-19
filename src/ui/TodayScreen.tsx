@@ -119,7 +119,9 @@ export function TodayScreen(props: TodayScreenProps) {
   const logged = open ? entries.find((x) => x.win === open) : undefined;
 
   function log1(win: WinId, deed: string) {
-    if (!props.editing) logging.current = { win, before: total };
+    // A win already in today leaves the log unchanged, so no new log would consume the mark.
+    const fresh = !orderOf(log[today] ?? []).includes(win);
+    logging.current = !props.editing && fresh ? { win, before: total } : null;
     // A win already logged that day is ignored by logWin. Checking `entries` here
     // would test the day on screen, which may be stale just after the boundary.
     props.onLog({ win, deed, at: localIso(new Date()), ...(props.editing ? { edited: true } : {}) });

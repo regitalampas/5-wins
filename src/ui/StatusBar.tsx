@@ -27,6 +27,17 @@ export function StatusBar(props: StatusBarProps) {
   const { streak, level, full } = props;
   const into = full ? level.size : level.into;
 
+  // The bar fills over 480ms on a rise, but drops at once (undo, a level-up resetting with
+  // the overflow): no draining backwards.
+  // The flag sticks until the bar moves again, so a re-render in the same frame (the emblem
+  // cut) can't bring the transition back before the browser has applied the jump.
+  const shownBar = useRef<{ level: Level; into: number; drop: boolean } | null>(null);
+  const last = shownBar.current;
+  const moved = !!last && (last.level.prestige !== level.prestige || last.level.index !== level.index || into !== last.into);
+  const drop = !last ? false : !moved ? last.drop
+    : last.level.prestige !== level.prestige || last.level.index !== level.index || into < last.into;
+  useLayoutEffect(() => { shownBar.current = { level, into, drop }; });
+
   // Rank-up: cut the new emblem in when the level rises since the last render.
   // The first render (app load, coming back from another screen) never animates.
   const prev = useRef<Level | null>(null);
@@ -82,7 +93,7 @@ export function StatusBar(props: StatusBarProps) {
           aria-valuemax={level.size}
           aria-valuenow={into}
         >
-          <span className="xp-fill" style={{ transform: `scaleX(${into / level.size})` }} />
+          <span className={drop ? 'xp-fill is-drop' : 'xp-fill'} style={{ transform: `scaleX(${into / level.size})` }} />
         </span>
         <XpNumber value={into} size={level.size} />
       </div>

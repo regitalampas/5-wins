@@ -134,6 +134,7 @@ html, body {
   transform-origin: 0 50%;
   transition: transform 480ms cubic-bezier(.3, 0, .1, 1);
 }
+.xp-fill.is-drop { transition: none; }
 
 /* "340 / 535": under the bar, since beside it the rank row would cross the centre axis. */
 .xp-n {

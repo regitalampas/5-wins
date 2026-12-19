@@ -28,7 +28,11 @@ test('level-up held', () => {
   expect(s.full).toBe(true);
   expect(s.level).toEqual(before);
   expect(s.holdUntilStep).toBe(3);
-  expect(shownClimbEnd(s, 2)).toEqual(s);
+  const early = shownClimbEnd(s, 2);
+  expect(early.level).toEqual(before);
+  expect(early.full).toBe(true);
+  expect(early.holdUntilStep).toBe(3);
+  s = early;
   s = shownClimbEnd(s, 3);
   expect(s.level).toEqual(after);
   expect(s.full).toBe(false);
@@ -108,6 +112,35 @@ test('undo clears pending', () => {
   s = shownLand(s, 1);
   expect(s.full).toBe(true);
   const r = shownReset(L);
-  expect(r).toEqual({ level: L, full: false, target: L, holdUntilStep: null, gains: [] });
+  expect(r).toEqual({ level: L, full: false, target: L, holdUntilStep: null, gains: [], climbed: 0 });
   expect(shownInit(L)).toEqual(r);
+});
+
+test('no hold when the earning climb ended before the gain landed', () => {
+  const size = levelSize(0);
+  const before = levelFromXp(size - 5);
+  const after = levelFromXp(size + 5);
+  let s = shownLog(shownInit(before), after, 10, 2, 1);
+  s = shownClimbEnd(s, 1);
+  s = shownClimbEnd(s, 2);
+  expect(s.climbed).toBe(2);
+  s = shownLand(s, 1);
+  expect(s.level).toEqual(after);
+  expect(s.full).toBe(false);
+  expect(s.holdUntilStep).toBeNull();
+});
+
+test('a hold still waits when only an earlier climb has ended', () => {
+  const size = levelSize(0);
+  let s = shownLog(shownInit(levelFromXp(size - 5)), levelFromXp(size + 5), 10, 2, 1);
+  s = shownClimbEnd(s, 1);
+  s = shownLand(s, 1);
+  expect(s.full).toBe(true);
+  expect(s.holdUntilStep).toBe(2);
+});
+
+test('reset forgets climbed steps', () => {
+  const s = shownClimbEnd(shownInit(levelFromXp(0)), 3);
+  expect(s.climbed).toBe(3);
+  expect(shownReset(levelFromXp(0)).climbed).toBe(0);
 });

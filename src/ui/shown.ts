@@ -19,13 +19,15 @@ export interface Shown {
   target: Level;
   holdUntilStep: number | null;
   gains: Gain[];
+  /** The highest step whose climb has ended since the last reset. */
+  climbed: number;
 }
 
 const above = (a: Level, b: Level) =>
   a.prestige > b.prestige || (a.prestige === b.prestige && a.index > b.index);
 
 export function shownInit(level: Level): Shown {
-  return { level, full: false, target: level, holdUntilStep: null, gains: [] };
+  return { level, full: false, target: level, holdUntilStep: null, gains: [], climbed: 0 };
 }
 
 /** Used for undo, edits, Reduce Motion and mount: the true state at once. */
@@ -45,12 +47,16 @@ export function shownLand(s: Shown, id: number): Shown {
     // later one already logged; never this gain's own climb if it did not cross. Keep an
     // earlier hold.
     const earned = [gain, ...gains].find((g) => g.levelUp) ?? gain;
-    return { ...s, gains, full: true, holdUntilStep: s.holdUntilStep ?? earned.step };
+    const hold = s.holdUntilStep ?? earned.step;
+    // The climb that earned it has already ended: no hold, or nothing would release it.
+    if (hold <= s.climbed) return { ...s, gains, level: s.target, full: false, holdUntilStep: null };
+    return { ...s, gains, full: true, holdUntilStep: hold };
   }
   return { ...s, gains, level: s.target };
 }
 
 export function shownClimbEnd(s: Shown, step: number): Shown {
-  if (s.holdUntilStep === null || step < s.holdUntilStep) return s;
-  return { ...s, level: s.target, full: false, holdUntilStep: null };
+  const climbed = Math.max(s.climbed, step);
+  if (s.holdUntilStep === null || step < s.holdUntilStep) return { ...s, climbed };
+  return { ...s, climbed, level: s.target, full: false, holdUntilStep: null };
 }
