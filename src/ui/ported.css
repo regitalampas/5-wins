@@ -102,6 +102,8 @@ button.fw-deed:active,button.fw-deed.is-done{background:var(--coal);color:var(--
 .fw-sheet button.fw-btn:not(.is-quiet):hover{background:var(--on-win);color:var(--w)}
 .fw-sheet button:focus-visible,.fw-sheet .fw-field input:focus-visible{outline-color:var(--on-win)}
 .fw-sheet button.fw-btn:focus-visible,.fw-sheet .fw-field input:focus-visible{outline-offset:3px}
+/* The bundle's input:focus{outline:none} would hide the field ring; on-win, 3px, 3px clear. */
+.fw-sheet .fw-field input:focus:focus-visible{outline:3px solid var(--on-win);outline-offset:3px}
 
 /* Gold day: the sheet is oxblood with gold text, so coal-on-oxblood pairs use gold text. */
 [data-theme="gold"] button.fw-deed:active,[data-theme="gold"] button.fw-deed.is-done{color:var(--on-win)}

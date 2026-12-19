@@ -218,7 +218,7 @@ export function TodayScreen(props: TodayScreenProps) {
             // A modal sheet: Tab wraps inside it.
             const f = [...e.currentTarget.querySelectorAll<HTMLElement>('button, input')];
             const at = f.indexOf(document.activeElement as HTMLElement);
-            const to = e.shiftKey ? (at <= 0 ? f.length - 1 : -1) : (at === f.length - 1 ? 0 : -1);
+            const to = e.shiftKey ? (at <= 0 ? f.length - 1 : -1) : (at === -1 || at === f.length - 1 ? 0 : -1);
             if (to >= 0) { e.preventDefault(); f[to]?.focus(); }
           }}
         >

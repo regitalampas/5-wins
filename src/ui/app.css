@@ -434,7 +434,7 @@ button.deed-tab[aria-selected="true"]:focus-visible { outline-color: var(--on-wi
 }
 .deed-panel .fw-field input::placeholder { color: color-mix(in srgb, var(--on-win) 55%, transparent); }
 .deed-panel .fw-field input:focus { border-bottom-color: var(--on-win); }
-.deed-panel .fw-field input:focus-visible { outline-color: var(--on-win); outline-offset: 3px; }
+.deed-panel .fw-field input:focus:focus-visible { outline: 3px solid var(--on-win); outline-offset: 3px; }
 
 .hours { display: flex; gap: var(--seam); }
 button.hour {
