@@ -1,0 +1,54 @@
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/tokens.css">
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/components/bundle.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(3, 360px); gap: 18px; }
+  .phone { background: var(--ground); width: 360px; }
+  .phone .fw-sheet { margin-bottom: 0; }
+  .cap h3 { margin: 10px 0 2px; } .cap p { margin: 0 0 8px; }
+  .sheets { display: grid; gap: 10px; align-content: start; }
+  .phone .label { text-transform: none; letter-spacing: normal; }
+
+  /* Dock A: unlit slabs are coal with the symbol in its win colour, the reverse of a done slab. */
+  .da .fw-slabbtn:not(.is-done) .fw-sigil { color: var(--w); }
+  /* Dock B: also a faint wash of the win colour in the coal, and a lit edge along the top like a step's tread. */
+  .db .fw-slabbtn:not(.is-done) { background: color-mix(in srgb, var(--w) 14%, var(--coal)); box-shadow: inset 0 3px 0 var(--w); }
+  .db .fw-slabbtn:not(.is-done) .fw-sigil { color: var(--w); }
+
+  /* Sheet A: dark, tinted with the win colour. */
+  .sa .fw-sheet { background: color-mix(in srgb, var(--w) 26%, var(--coal)); }
+  .sa .fw-sheet h2 { color: var(--w); }
+  .sa .fw-sheet li { border-top-color: color-mix(in srgb, var(--w) 45%, transparent); }
+  .sa button.fw-deed:hover { background: color-mix(in srgb, var(--w) 14%, transparent); }
+  .sa .fw-field input { border-bottom-color: color-mix(in srgb, var(--w) 45%, transparent); }
+  /* Sheet B: inverted. The whole sheet is the win colour; text and symbol go dark; the chosen deed flips to coal. */
+  .sb .fw-sheet { background: var(--w); color: var(--on-win); }
+  .sb .fw-sheet header .fw-sigil { color: var(--on-win); }
+  .sb .fw-sheet li { border-top-color: color-mix(in srgb, var(--on-win) 28%, transparent); }
+  .sb button.fw-deed { color: var(--on-win); }
+  .sb button.fw-deed:hover { background: color-mix(in srgb, var(--on-win) 10%, transparent); }
+  .sb button.fw-deed:active, .sb button.fw-deed.is-done { background: var(--coal); color: var(--w); }
+  .sb .fw-field, .sb .fw-field label, .sb .fw-field input { color: var(--on-win); }
+  .sb .fw-field input { border-bottom-color: color-mix(in srgb, var(--on-win) 35%, transparent); }
+  .sb .fw-field input::placeholder { color: color-mix(in srgb, var(--on-win) 60%, transparent); }
+  .sb button.fw-btn.is-quiet { color: var(--on-win); }
+</style>
+
+<h2>Dock and deed sheet: locked</h2>
+<p class="subtitle">Dock A (unlit symbol in its win colour on coal) and sheet B (inverted: the sheet is the win colour, text and symbol in on-win, the chosen deed flips to coal with win-colour text). Approved 2026-12-19. Needs the preview server on :4173.</p>
+<div class="grid" style="grid-template-columns:repeat(2,360px)">
+  <div class="phone da" data-theme="climb"><div id="d1"></div></div><div></div>
+  <div class="phone sheets sb" data-theme="climb"><div id="m2"></div></div>
+  <div class="phone sheets sb" data-theme="climb"><div id="h2"></div></div>
+</div>
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react-dom.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/bundle.js"></script>
+<script>
+(function () {
+  const h = React.createElement, FW = window.FiveWins;
+  const put = (id, el) => ReactDOM.createRoot(document.getElementById(id)).render(el);
+  put('d1', h(FW.WinDock, { done: ['mental', 'physical'], onPress: () => {} }));
+  put('m2', h(FW.DeedSheet, { win: 'mental' }));
+  put('h2', h(FW.DeedSheet, { win: 'heart', logged: 'Call grandma' }));
+})();
+</script>

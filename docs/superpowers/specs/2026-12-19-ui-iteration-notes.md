@@ -72,10 +72,16 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - Rejected on the way: circular pulses, the warmer band colour, a heartbeat, the faint 4s glow-only breath ("I don't see it").
 - Gold: same motion; the bands sit on gold's lighter beam and are near invisible there. Not raised by Regi; flag only if it bothers him on the phone.
 
+### Panel colours (item 5)
+- **Locked by Regi.** Working reference: `docs/superpowers/mockups/panels.html` (CSS overrides `.da` and `.sb` in it).
+- **Dock:** an unlit slab stays `coal`, but its symbol takes its win colour (the reverse of a done slab). Done slabs unchanged. README override: "Unlit, the symbol is stone on coal" changes; coal still means not done.
+- **Deed sheet, inverted:** the sheet's background is the win colour; title, symbol, deeds, field and Undo in `on-win`; dividers and the field underline are `on-win` at reduced strength; the chosen (or pressed) deed flips to `coal` with win-colour text. README override: sheets were `ground-deep` with "no lighter surface". Spiritual (near-white) and Financial (silver) sheets become bright; Regi accepted the trade for a "mainly blue" Mental sheet.
+- Rejected: tinted coal with a lit top edge on the dock; a dark win-tinted sheet.
+- For the build: check focus rings on the inverted sheet (`focus` is `ink`, which is light) and contrast of `on-win` at reduced strength on each colour; the gold-day sheet becomes oxblood with gold text.
+
 ## Open questions, in order
 
 Today:
-3. **Panel colors (item 5):** dock slabs and deed sheet carrying more of their win color; "invert" option. Show visually.
 4. **XP bar clarity (item 2):** make rank/XP readable and gain visible (e.g. "+10" moment, numbers, bigger bar). Ties into the XP explanation above and possibly item 11.
 5. **Gold message and counter (item 7):** wording and placement, building on the existing streak number.
 
