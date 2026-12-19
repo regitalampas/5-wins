@@ -26,4 +26,4 @@ We're iterating on the UI of **5 wins**, my mobile PWA for logging five daily wi
 - Long custom rank names get ellipsized and hide the division numeral.
 - Android maskable icon may clip.
 
-**Round 1 UI brainstorm in progress:** read `docs/superpowers/specs/2026-12-19-ui-iteration-notes.md` for Regi's comments, the standing design-system rule, what's decided (the climb) and the open questions in order.
+**Round 1 UI brainstorm in progress:** read `docs/superpowers/specs/2026-12-19-ui-iteration-notes.md` for Regi's comments, the standing design-system rule, what's decided (climb, figure per rank, beam pulse, panel colours, each with a reference mockup in `docs/superpowers/mockups/`) and the open questions in order.

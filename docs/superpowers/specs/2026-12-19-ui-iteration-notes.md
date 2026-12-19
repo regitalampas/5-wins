@@ -1,6 +1,6 @@
 # UI iteration: brainstorm notes
 
-Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet)
+Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours.
 
 Running record of Regi's UI comments after first using the app on the iPhone, and what's been decided. A fresh session should read this, then continue the brainstorm from "Open questions".
 
@@ -82,7 +82,7 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 ## Open questions, in order
 
 Today:
-4. **XP bar clarity (item 2):** make rank/XP readable and gain visible (e.g. "+10" moment, numbers, bigger bar). Ties into the XP explanation above and possibly item 11.
+4. **XP bar clarity (item 2), in progress.** Decided: pacing stays as is (Regi: "a year to Olympian is appropriate"); the XP maths does not change. The problem is only that gain is invisible (one win ≈ 2% of the bar, ≈3px). Next: show it. Proposed so far, not yet chosen: a "+10" that rises from the win into the bar, numbers ("340 / 570"), a bigger bar. Show options visually. Ties into the XP explanation above and possibly item 11.
 5. **Gold message and counter (item 7):** wording and placement, building on the existing streak number.
 
 History: 6, 8, 9, 10, 11 (needs the web search on game profile tabs). Settings: 12, 13, 14.
