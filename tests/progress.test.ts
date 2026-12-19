@@ -1,0 +1,136 @@
+import { expect, test } from 'vitest';
+import { addDays } from '../src/domain/days';
+import {
+  daysToRank, estimateText, levelStartXp, nextRank, rankReachedDates, records, shortDay,
+} from '../src/domain/progress';
+import { WINS, type Entry, type Log } from '../src/domain/types';
+import { levelFromXp, totalXp, xpByDay } from '../src/domain/xp';
+
+const e = (w: (typeof WINS)[number]): Entry => ({ win: w, deed: 'x', at: '2026-01-01T08:00:00' });
+const goldDay = WINS.map(e);
+const TODAY = '2026-06-30';
+
+/** n consecutive Gold days ending on `end`. */
+function goldRun(n: number, end = TODAY): Log {
+  const log: Log = {};
+  for (let i = 0; i < n; i++) log[addDays(end, -i)] = goldDay;
+  return log;
+}
+
+test('levelStartXp', () => {
+  expect(levelStartXp(3, 0)).toBe(500 + 535 + 570);
+  let cycle = 0;
+  for (let n = 0; n < 30; n++) cycle += 500 + 35 * n;
+  expect(levelStartXp(0, 1)).toBe(cycle);
+  expect(levelStartXp(3, 1)).toBe(cycle + 1605);
+});
+
+test('nextRank', () => {
+  expect(nextRank(levelFromXp(1605))).toEqual({ rank: 2, prestige: 0 });
+  const rank9 = levelFromXp(levelStartXp(27, 0));
+  expect(rank9.rank).toBe(9);
+  expect(nextRank(rank9)).toEqual({ rank: 0, prestige: 1 });
+});
+
+test('fewer than 7 days', () => {
+  const target = { rank: 1, prestige: 0 };
+  expect(daysToRank(goldRun(6), TODAY, target)).toBeNull();
+  const log = goldRun(7);
+  const got = daysToRank(log, TODAY, target);
+  const xp = xpByDay(log, TODAY);
+  let sum = 0;
+  for (let i = 0; i < 14; i++) sum += xp.get(addDays(TODAY, -i)) ?? 0;
+  const expected = Math.ceil((levelStartXp(3, 0) - totalXp(log, TODAY)) / (sum / 14));
+  expect(got).toBe(expected);
+  expect(Number.isInteger(got) && got! > 0).toBe(true);
+  expect(daysToRank({}, TODAY, target)).toBeNull();
+});
+
+test('already reached gives 0', () => {
+  expect(daysToRank(goldRun(30), TODAY, { rank: 0, prestige: 0 })).toBe(0);
+});
+
+test('zero average', () => {
+  const log: Log = { [addDays(TODAY, -30)]: goldDay };
+  expect(daysToRank(log, TODAY, { rank: 1, prestige: 0 })).toBeNull();
+});
+
+test('estimateText', () => {
+  expect(estimateText(1)).toBe('about 1 day');
+  expect(estimateText(21)).toBe('about 21 days');
+  expect(estimateText(22)).toBe('about 3 weeks');
+  expect(estimateText(91)).toBe('about 13 weeks');
+  expect(estimateText(92)).toBe('about 3 months');
+});
+
+test('rankReachedDates', () => {
+  expect(rankReachedDates({}, TODAY)).toEqual(Array(10).fill(null));
+  const log = goldRun(40);
+  const dates = rankReachedDates(log, TODAY);
+  expect(dates).toHaveLength(10);
+  expect(dates[0]).toBe(addDays(TODAY, -39));
+  const xp = xpByDay(log, TODAY);
+  let cum = 0;
+  let crossed: string | null = null;
+  for (const [k, v] of xp) {
+    cum += v;
+    if (crossed === null && cum >= levelStartXp(3, 0)) crossed = k;
+  }
+  expect(dates[1]).toBe(crossed);
+  expect(dates[1]).not.toBeNull();
+  expect(dates[9]).toBeNull();
+});
+
+test('prestige dates', () => {
+  // ~100 XP a Gold day at the cap; a full cycle is far larger than 40 days.
+  const log = goldRun(400);
+  const total = totalXp(log, TODAY);
+  const level = levelFromXp(total);
+  expect(level.prestige).toBeGreaterThanOrEqual(1);
+  const dates = rankReachedDates(log, TODAY);
+  // Rank 1 was re-reached in the second cycle: its date is after the first cycle's.
+  const xp = xpByDay(log, TODAY);
+  let cum = 0;
+  const firstCross: Record<number, string> = {};
+  const lastCross: Record<number, string> = {};
+  let prev = 0;
+  for (const [k, v] of xp) {
+    cum += v;
+    const abs = levelFromXp(cum).prestige * 10 + levelFromXp(cum).rank;
+    for (let a = prev + 1; a <= abs; a++) {
+      const r = a % 10;
+      firstCross[r] ??= k;
+      lastCross[r] = k;
+    }
+    prev = abs;
+  }
+  expect(dates[1]).toBe(lastCross[1]);
+  expect(lastCross[1]).not.toBe(firstCross[1]);
+  // A rank the second cycle hasn't reached keeps its first-cycle date.
+  const reachedAbs = level.prestige * 10 + level.rank;
+  if (reachedAbs % 10 < 9 && level.prestige >= 1) {
+    expect(dates[9]).toBe(firstCross[9]);
+  }
+});
+
+test('records', () => {
+  expect(records({}, TODAY)).toEqual({ longestStreak: 0, goldDays: 0, bestMonth: null });
+  const log: Log = {};
+  // March: 2 Gold days. April: 2 Gold days (tie, later wins). Break in between.
+  for (const k of ['2026-03-10', '2026-03-11', '2026-04-20', '2026-04-21']) log[k] = goldDay;
+  // A run of 4 in May then a long gap.
+  for (const k of ['2026-05-01', '2026-05-02', '2026-05-03', '2026-05-04']) log[k] = goldDay;
+  const r = records(log, '2026-06-30');
+  expect(r.goldDays).toBe(8);
+  expect(r.longestStreak).toBe(4);
+  expect(r.bestMonth).toBe('2026-05');
+  const tie: Log = { '2026-03-10': goldDay, '2026-03-11': goldDay, '2026-04-20': goldDay, '2026-04-21': goldDay };
+  expect(records(tie, '2026-06-30').bestMonth).toBe('2026-04');
+  // Future days don't count.
+  expect(records({ '2026-07-01': goldDay }, '2026-06-30').goldDays).toBe(0);
+});
+
+test('shortDay', () => {
+  expect(shortDay('2026-01-14')).toBe('14 Jan');
+  expect(shortDay('2026-12-01')).toBe('1 Dec');
+});

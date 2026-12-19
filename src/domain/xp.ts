@@ -15,14 +15,22 @@ export function dayXp(entries: Entry[] | undefined, streakAfter: number): number
   return wins * XP_PER_WIN + bonus;
 }
 
-/** Sum of dayXp over every non-empty day through today. Always recomputed from the log. */
-export function totalXp(log: Log, today: DayKey): number {
+/** XP for every non-empty day through today, keyed by day. Always recomputed from the log. */
+export function xpByDay(log: Log, today: DayKey): Map<DayKey, number> {
   const counts = new Map(streakTimeline(log, today).map((p) => [p.key, p.count]));
-  let total = 0;
-  for (const key of Object.keys(log)) {
+  const out = new Map<DayKey, number>();
+  for (const key of Object.keys(log).sort()) {
     if (key > today) continue;
-    total += dayXp(log[key], counts.get(key) ?? 0);
+    const xp = dayXp(log[key], counts.get(key) ?? 0);
+    if (xp > 0) out.set(key, xp);
   }
+  return out;
+}
+
+/** Sum of dayXp over every non-empty day through today. */
+export function totalXp(log: Log, today: DayKey): number {
+  let total = 0;
+  for (const xp of xpByDay(log, today).values()) total += xp;
   return total;
 }
 
