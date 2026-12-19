@@ -53,10 +53,21 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - Working reference: `docs/superpowers/mockups/climb-rig.html` (needs the preview server on :4173 for the bundle; open it from any local static server). It contains the ported rig, the camera and the figure drawing.
 - Still open for the build: bundle edit vs. app-side overlay (the mockup hides the bundle's figure with `figure={false}` and draws its own into the Ascent's SVG), and what happens on undo (proposal: jump back without animating).
 
+### Figure per rank (item 3)
+- **Locked by Regi.** Working reference: `docs/superpowers/mockups/figure-ranks.html` (needs the preview server on :4173). It holds the per-rank shapes (`RANKS`, `TEX`), the cloak frame and the drawing code, on top of the climb rig.
+- Regi's own sheet of "warrior, then god" silhouettes is the target. He asked for bolder this time; don't tone it down.
+- README overrides Regi approved: armor is allowed (pauldrons, crown); the halo may overlap the light beam on the centre axis; worn grain on the figure (only the figure: the stair, slabs and ground stay flat).
+- Rank names stay (Mortal … Olympian); the sheet's roman numerals are not part of the design. No points on the head for Initiate–Hero.
+- Ranks: Mortal plain cape · Initiate V-yoke and diamond · Hoplite strap · Champion + spear · Hero fur collar, brooch, split flared cape, spear · Legend spiked crown, layered shoulders, strap · Demigod crown + first feathered hem (Regi's call: not on his sheet) · Titan halo with three stars, wing-layered cloak · Ascendant pauldrons, full-length cloak, star-ringed halo, big star above · Olympian huge flared cloak, double halo with crown inside, more stars.
+- The point that hung below the feet on the sheet's top three ranks is dropped; the cloak's centre tip ends at the ankles so nothing hits the steps.
+- Texture: fold, lining and feather-layer cuts per rank, plus worn grain: an SVG turbulence speckle cut out of the figure (`feTurbulence` fractalNoise, baseFrequency 1.1, 2 octaves; alpha `22a − 14.9`), ≈5.5% coverage, which is Regi's "20% less" than the 7.0% first shown.
+- Same body size at every rank; cloak and halo grow. Everything in `ink` with cuts to the ground; no win colours, no gold. Cuts never thinner than 0.9px.
+- The cloak hangs from the shoulders, halfway between the torso's line and straight down, so it trails in the leap and drapes in the pull-up.
+- For the build: the grain must move with the figure (in the mockup the noise is fixed to the screen, so it swims during the climb).
+
 ## Open questions, in order
 
 Today:
-1. **Figure per rank (item 3):** how the figure changes across the 10 ranks. Constraint now relaxed: armor and gestures allowed if Regi wants, still lean. Should be shown visually.
 2. **Beam pulse (item 4):** how subtle, always on or only after a win, gold state.
 3. **Panel colors (item 5):** dock slabs and deed sheet carrying more of their win color; "invert" option. Show visually.
 4. **XP bar clarity (item 2):** make rank/XP readable and gain visible (e.g. "+10" moment, numbers, bigger bar). Ties into the XP explanation above and possibly item 11.
