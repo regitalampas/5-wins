@@ -3,7 +3,15 @@
 html, body {
   background: var(--ground);
   transition: background-color 1200ms;
+  /* An app, not a page: the screen never scrolls, bounces or pinch-zooms as a whole.
+     History and Settings scroll inside their own panels. */
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
 }
+
+/* The screens pad for the notch and home bar inside their full height, not on top of it. */
+.today, .history, .settings, .history-panel, .settings-body { box-sizing: border-box; }
 
 /* Phone width on a phone; a centered phone-width column on a laptop. */
 .app {
