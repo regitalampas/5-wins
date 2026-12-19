@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { dayKey, isGold, logWin, undoWin } from '../domain/days';
 import type { DayKey, Entry, Log, Settings, WinId } from '../domain/types';
 import { FW } from '../fivewins';
-import { loadState, requestPersist, saveDay } from '../storage/db';
+import { loadGoldShown, loadState, requestPersist, saveDay, saveGoldShown } from '../storage/db';
 import { GrainFilter } from './figure/Figure';
 import { HistoryScreen, type HistoryTab } from './HistoryScreen';
 import { SettingsScreen } from './SettingsScreen';
@@ -15,6 +15,8 @@ interface State {
   settings: Settings;
   screen: Screen;
   tab: HistoryTab;
+  /** The day the Gold pop-up was last shown for, kept on this device only. */
+  goldShown: DayKey | null;
 }
 
 /** Milliseconds from `now` until just past the next day boundary. */
@@ -49,10 +51,12 @@ function Screens() {
     // Ask the browser to keep this data once per app start.
     void requestPersist();
     setLoadFailed(false);
-    loadState().then(({ log, settings }) => {
+    // A marker that can't be read only risks showing the pop-up again.
+    const marker = loadGoldShown().catch((err) => { console.error('Could not read the pop-up marker', err); return null; });
+    Promise.all([loadState(), marker]).then(([{ log, settings }, goldShown]) => {
       logRef.current = log;
       setToday(dayKey(new Date(), settings.dayStartHour));
-      setState({ log, settings, screen: 'today', tab: 'month' });
+      setState({ log, settings, screen: 'today', tab: 'month', goldShown });
     }, (err) => {
       console.error('Could not load the log', err);
       setLoadFailed(true);
@@ -175,6 +179,11 @@ function Screens() {
         log={log}
         editing={editing}
         saveFailed={saveFailed}
+        goldShown={state.goldShown}
+        onGoldShown={(k) => {
+          setState((s) => s && { ...s, goldShown: k });
+          saveGoldShown(k).catch((err) => console.error('Could not save the pop-up marker', err));
+        }}
         onLog={(e: Entry) => { const k = target(); change(k, logWin(logRef.current, k, e)); }}
         onUndo={(w: WinId) => { const k = target(); change(k, undoWin(logRef.current, k, w)); }}
         onOpenHistory={() => setState((s) => s && { ...s, screen: 'history', tab: 'month' })}

@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FW } from '../fivewins';
-import { addDays, localIso, orderOf, weekday } from '../domain/days';
+import { addDays, isGold, localIso, orderOf, weekday } from '../domain/days';
 import { currentStreak } from '../domain/streak';
 import { levelFromXp, totalXp } from '../domain/xp';
 import { WINS, type DayKey, type Entry, type Log, type Settings, type WinId } from '../domain/types';
@@ -9,6 +9,8 @@ import { Ascent } from './Ascent';
 import { WinDock } from './WinDock';
 import { DeedSheet } from './DeedSheet';
 import { XpGain } from './XpGain';
+import { GoldPopup } from './GoldPopup';
+import { popupStep, shouldOpenPopup, type PopupEvent } from './popup';
 import { shownClimbEnd, shownInit, shownLand, shownLog, shownReset } from './shown';
 
 export interface TodayScreenProps {
@@ -22,6 +24,10 @@ export interface TodayScreenProps {
   editing?: boolean;
   /** True while the last save to this device failed. */
   saveFailed?: boolean;
+  /** The day the Gold pop-up was last shown for. */
+  goldShown: DayKey | null;
+  /** The Gold pop-up opened for `k`: remember it on the device. */
+  onGoldShown(k: DayKey): void;
   onLog(e: Entry): void;
   onUndo(w: WinId): void;
   onOpenHistory(): void;
@@ -102,6 +108,43 @@ export function TodayScreen(props: TodayScreenProps) {
     setShown((s) => shownLand(s, id));
   }
 
+  // The Gold pop-up opens when the climb the fifth win earned ends, once a day. Leaving Today
+  // mid-climb (or a reload) drops `pendingPopup`; the mount check below opens it then.
+  const [popup, setPopup] = useState(false);
+  const pendingPopup = useRef(false);
+  const latest = useRef(props);
+  latest.current = props;
+
+  function popupDue(): boolean {
+    const p = latest.current;
+    return shouldOpenPopup({
+      today: p.today, dayOnScreen: p.dayKey, gold: isGold(p.log[p.today]), shownFor: p.goldShown,
+    });
+  }
+
+  function popupEvent(ev: PopupEvent) {
+    const r = popupStep(pendingPopup.current, ev);
+    pendingPopup.current = r.pending;
+    if (!r.open) return;
+    const p = latest.current;
+    setOpen(null);
+    setPopup(true);
+    p.onGoldShown(p.today);
+  }
+
+  function climbEnd(step: number) {
+    setShown((s) => shownClimbEnd(s, step));
+    popupEvent({ type: 'climbEnd', step, due: step === 5 && popupDue() });
+  }
+
+  // On mount no climb is pending: a Gold today not yet shown opens at once.
+  useEffect(() => { popupEvent({ type: 'mount', due: popupDue() }); }, []);
+
+  function closePopup() {
+    setPopup(false);
+    root.current?.querySelector<SVGElement>('.fw-ascent')?.focus({ preventScroll: true });
+  }
+
   // Focus the first deed when a sheet opens; give focus back to its slab when it closes.
   useEffect(() => {
     const el = root.current;
@@ -112,7 +155,8 @@ export function TodayScreen(props: TodayScreenProps) {
     } else if (was.current) {
       const slab = el.querySelectorAll<HTMLElement>('.fw-slabbtn')[WINS.indexOf(was.current)];
       was.current = null;
-      slab?.focus({ preventScroll: true });
+      // The Gold pop-up closed the sheet and holds focus on its Close.
+      if (!popup) slab?.focus({ preventScroll: true });
     }
   }, [open]);
 
@@ -122,6 +166,9 @@ export function TodayScreen(props: TodayScreenProps) {
     // A win already in today leaves the log unchanged, so no new log would consume the mark.
     const fresh = !orderOf(log[today] ?? []).includes(win);
     logging.current = !props.editing && fresh ? { win, before: total } : null;
+    // The fifth win of today: the pop-up waits for its climb. Set before the log arrives, as
+    // under Reduce Motion the climb ends inside that render.
+    popupEvent({ type: 'log', editing: !!props.editing, fresh, countBefore: orderOf(log[today] ?? []).length });
     // A win already logged that day is ignored by logWin. Checking `entries` here
     // would test the day on screen, which may be stale just after the boundary.
     props.onLog({ win, deed, at: localIso(new Date()), ...(props.editing ? { edited: true } : {}) });
@@ -129,6 +176,7 @@ export function TodayScreen(props: TodayScreenProps) {
   }
 
   function undo(win: WinId) {
+    popupEvent({ type: 'undo' });
     props.onUndo(win);
     setOpen(null);
   }
@@ -147,7 +195,7 @@ export function TodayScreen(props: TodayScreenProps) {
       <Ascent
         order={order}
         rank={shown.level.rank}
-        onClimbEnd={(step) => setShown((s) => shownClimbEnd(s, step))}
+        onClimbEnd={climbEnd}
       />
       <WinDock done={order} onPress={setOpen} />
       {shown.gains.map((g) => {
@@ -175,6 +223,9 @@ export function TodayScreen(props: TodayScreenProps) {
             onUndo={undo}
           />
         </div>
+      ) : null}
+      {popup ? (
+        <GoldPopup streak={streak.count} today={today} log={log} level={level} onClose={closePopup} />
       ) : null}
     </div>
   );

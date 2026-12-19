@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addDays, dayKey, daysBetween, isGold, localIso, logWin, orderOf, undoWin, weekday } from '../src/domain/days';
+import { addDays, dayKey, daysBetween, isGold, localIso, logWin, orderOf, undoWin, weekday, weekKeys } from '../src/domain/days';
 import { WINS, type Entry, type Log, type WinId } from '../src/domain/types';
 
 const e = (w: WinId): Entry => ({ win: w, deed: 'x', at: '2026-12-19T08:00:00' });
@@ -51,4 +51,13 @@ test('isGold needs all five distinct wins', () => {
 test('localIso is local wall time without a zone', () => {
   expect(localIso(new Date(2026, 11, 19, 7, 40, 5))).toBe('2026-12-19T07:40:05');
   expect(localIso(new Date(2027, 0, 2, 0, 0, 0))).toBe('2027-01-02T00:00:00');
+});
+
+test('weekKeys runs from that week\'s Sunday to Saturday', () => {
+  const w = weekKeys('2026-12-19');
+  expect(w).toHaveLength(7);
+  expect(w[0]).toBe('2026-12-13');
+  expect(w[6]).toBe('2026-12-19');
+  expect(weekKeys('2026-12-13')[0]).toBe('2026-12-13');
+  expect(weekKeys('2027-01-01')).toEqual(['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
 });

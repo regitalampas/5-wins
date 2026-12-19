@@ -366,3 +366,51 @@ button.hour {
 }
 button.hour[aria-checked="true"] { color: var(--ink); border-bottom: 3px solid var(--ink); }
 button.hour:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* The Gold pop-up: a piece of the climb night inside the gold screen, so the gold marks read.
+   The one pop-up and the one raised panel (README). */
+.gp-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* over the deed sheet's scrim */
+  display: flex;
+  align-items: center;
+  padding: var(--space-4);
+  background: rgba(16, 7, 8, .3);
+  animation: gp-fade 320ms both;
+}
+.gp {
+  width: 100%;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--radius-cut);
+  background: var(--ground-deep);
+  color: var(--ink);
+  animation: gp-rise 320ms cubic-bezier(.2, .8, .2, 1) both;
+}
+.gp p { margin: 0; }
+.gp-head { display: grid; gap: var(--space-1); }
+.gp-count {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 104px;
+  line-height: .9;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.gp-week { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: var(--space-1); }
+.gp-day { color: var(--ink-muted); }
+.gp-day.is-today { color: var(--ink); font-weight: 600; }
+.gp-rule { border: 0; height: 1px; background: var(--line); margin: 0; }
+.gp-proj { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2); align-items: center; }
+.gp-proj .emblem { color: var(--ink); }
+@keyframes gp-rise { from { transform: translateY(24px); opacity: 0; } }
+@keyframes gp-fade { from { background: rgba(16, 7, 8, 0); } }
+
+/* The stair takes focus back when the pop-up closes; it is not a control, so no ring. */
+.fw-ascent:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-scrim, .gp { animation: none; }
+}

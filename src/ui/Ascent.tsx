@@ -93,6 +93,7 @@ export function Ascent(props: AscentProps) {
       className={'fw-ascent' + (n === 5 ? ' is-gold' : '')}
       viewBox="0 0 360 580"
       preserveAspectRatio="xMidYMax meet"
+      tabIndex={-1}
       role="img"
       aria-label={`${n} of 5 wins` + (n ? ': ' + order.map(nameOf).join(', ') : '')}
     >

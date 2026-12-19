@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, type Entry } from '../src/domain/types';
 import {
-  clearStore, exportJson, importJson, loadState, requestPersist, saveDay, saveSettings,
+  clearStore, exportJson, importJson, loadGoldShown, loadState, requestPersist, saveDay,
+  saveGoldShown, saveSettings,
 } from '../src/storage/db';
 
 const e = (win: Entry['win'], deed = 'x'): Entry => ({ win, deed, at: '2026-01-02T10:00:00' });
@@ -147,5 +148,21 @@ describe('deed normalizing', () => {
 describe('requestPersist', () => {
   it('returns false when the storage API is unavailable', async () => {
     expect(await requestPersist()).toBe(false);
+  });
+});
+
+describe('Gold pop-up marker', () => {
+  it('is null on an empty store and round-trips', async () => {
+    expect(await loadGoldShown()).toBeNull();
+    await saveGoldShown('2026-12-19');
+    expect(await loadGoldShown()).toBe('2026-12-19');
+  });
+
+  it('stays out of the export and the loaded log', async () => {
+    await saveDay('2026-12-19', [e('physical')]);
+    await saveGoldShown('2026-12-19');
+    const text = await exportJson();
+    expect(text).not.toContain('goldShown');
+    expect(Object.keys(JSON.parse(text).log)).toEqual(['2026-12-19']);
   });
 });

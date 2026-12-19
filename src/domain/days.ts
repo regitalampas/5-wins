@@ -58,3 +58,9 @@ export function undoWin(log: Log, key: DayKey, win: WinId): Log {
   if (!day) return log;
   return { ...log, [key]: day.filter((x) => x.win !== win) };
 }
+
+/** The 7 keys of the week holding `today`, Sunday to Saturday. */
+export function weekKeys(today: DayKey): DayKey[] {
+  const sunday = addDays(today, -weekday(today));
+  return Array.from({ length: 7 }, (_, i) => addDays(sunday, i));
+}

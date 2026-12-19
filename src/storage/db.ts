@@ -1,4 +1,4 @@
-import { clear, createStore, del, set } from 'idb-keyval';
+import { clear, createStore, del, get, set } from 'idb-keyval';
 import {
   DEFAULT_SETTINGS, WINS, type DayKey, type Entry, type Log, type Settings, type WinId,
 } from '../domain/types';
@@ -6,6 +6,8 @@ import {
 const store = createStore('5-wins', 'kv');
 const DAY_PREFIX = 'day:';
 const SETTINGS_KEY = 'settings';
+/** The day the Gold pop-up was last shown for. Device only: not in the log or exports. */
+const GOLD_SHOWN_KEY = 'goldShown';
 const APP = '5-wins';
 const VERSION = 1;
 const MAX_DEEDS = 5;
@@ -94,6 +96,15 @@ export async function saveDay(key: DayKey, entries: Entry[]): Promise<void> {
 
 export async function saveSettings(s: Settings): Promise<void> {
   await set(SETTINGS_KEY, s, store);
+}
+
+export async function loadGoldShown(): Promise<DayKey | null> {
+  const v = await get(GOLD_SHOWN_KEY, store);
+  return typeof v === 'string' && validDayKey(v) ? v : null;
+}
+
+export async function saveGoldShown(k: DayKey): Promise<void> {
+  await set(GOLD_SHOWN_KEY, k, store);
 }
 
 export async function exportJson(): Promise<string> {
