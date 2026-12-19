@@ -94,7 +94,7 @@ button.fw-deed{color:var(--on-win)}
 button.fw-deed:hover{background:color-mix(in srgb,var(--on-win) 10%,transparent)}
 button.fw-deed:active,button.fw-deed.is-done{background:var(--coal);color:var(--w)}
 .fw-sheet .fw-field,.fw-sheet .fw-field label,.fw-sheet .fw-field input{color:var(--on-win)}
-.fw-sheet .fw-field input{border-bottom-color:color-mix(in srgb,var(--on-win) 35%,transparent);caret-color:var(--on-win)}
+.fw-sheet .fw-field input{border-bottom-color:color-mix(in srgb,var(--on-win) 60%,transparent);caret-color:var(--on-win)}
 .fw-sheet .fw-field input:focus{border-bottom-color:var(--on-win)}
 .fw-sheet .fw-field input::placeholder{color:color-mix(in srgb,var(--on-win) 60%,transparent)}
 .fw-sheet button.fw-btn.is-quiet,.fw-sheet button.fw-btn.is-quiet:hover{color:var(--on-win)}

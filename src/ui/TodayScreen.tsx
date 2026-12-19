@@ -212,7 +212,15 @@ export function TodayScreen(props: TodayScreenProps) {
         <div
           className="fw-scrim"
           onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}
-          onKeyDown={(e) => { if (e.key === 'Escape') setOpen(null); }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') { setOpen(null); return; }
+            if (e.key !== 'Tab') return;
+            // A modal sheet: Tab wraps inside it.
+            const f = [...e.currentTarget.querySelectorAll<HTMLElement>('button, input')];
+            const at = f.indexOf(document.activeElement as HTMLElement);
+            const to = e.shiftKey ? (at <= 0 ? f.length - 1 : -1) : (at === f.length - 1 ? 0 : -1);
+            if (to >= 0) { e.preventDefault(); f[to]?.focus(); }
+          }}
         >
           <DeedSheet
             key={open}

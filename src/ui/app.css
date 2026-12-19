@@ -429,7 +429,7 @@ button.deed-tab[aria-selected="true"]:focus-visible { outline-color: var(--on-wi
 }
 .deed-panel .fw-field input {
   height: 44px;
-  border-bottom-color: color-mix(in srgb, var(--on-win) 35%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--on-win) 60%, transparent);
   caret-color: var(--on-win);
 }
 .deed-panel .fw-field input::placeholder { color: color-mix(in srgb, var(--on-win) 55%, transparent); }

@@ -21,6 +21,23 @@ export function HallView({ log, today }: HallViewProps) {
   const rec = useMemo(() => records(log, today), [log, today]);
   const [sel, setSel] = useState(next.rank);
 
+  // Arrow keys move through the ten looks (five a row) and pick the one reached.
+  function onLooksKey(e: React.KeyboardEvent<HTMLOListElement>) {
+    const n = RANK_NAMES.length;
+    const btns = [...e.currentTarget.querySelectorAll<HTMLElement>('button')];
+    const at = btns.indexOf(document.activeElement as HTMLElement);
+    const moves: Record<string, number> = {
+      ArrowRight: (at + 1) % n, ArrowLeft: (at - 1 + n) % n,
+      ArrowDown: at + 5, ArrowUp: at - 5, Home: 0, End: n - 1,
+    };
+    if (at < 0 || !(e.key in moves)) return;
+    e.preventDefault();
+    const to = moves[e.key];
+    if (to < 0 || to >= n) return;
+    setSel(to);
+    btns[to].focus();
+  }
+
   const selEarned = isEarned(level, sel);
   const caption = rankCaption({
     level,
@@ -56,7 +73,7 @@ export function HallView({ log, today }: HallViewProps) {
 
       <section className="hall-sec" aria-labelledby="hall-ranks">
         <h3 id="hall-ranks" className="label">Ranks</h3>
-        <ol className="hall-looks">
+        <ol className="hall-looks" onKeyDown={onLooksKey}>
           {RANK_NAMES.map((name, rank) => {
             const earned = isEarned(level, rank);
             return (
