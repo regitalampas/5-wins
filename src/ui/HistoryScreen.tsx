@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { FW } from '../fivewins';
 import { Month } from './Month';
 import { BackArrow, Cog, IconButton } from './icons';
@@ -41,6 +41,12 @@ export function HistoryScreen(props: HistoryScreenProps) {
   const [picked, setPicked] = useState<MonthKey>(() => remembered ?? current);
   const shown = picked > current ? current : picked < first ? first : picked;
   const tabs = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // The tabs share one scrolling panel: each tab opens at its top, not where the last one was left.
+  // iOS keeps the old offset even when the new tab is too short to scroll, stranding it.
+  useLayoutEffect(() => {
+    if (panelRef.current) panelRef.current.scrollTop = 0;
+  }, [tab]);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   const canPrev = shown > first;
@@ -155,7 +161,7 @@ export function HistoryScreen(props: HistoryScreenProps) {
           </button>
         ))}
       </div>
-      <div id="history-panel" className="history-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+      <div ref={panelRef} id="history-panel" className="history-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {panel}
       </div>
     </div>
