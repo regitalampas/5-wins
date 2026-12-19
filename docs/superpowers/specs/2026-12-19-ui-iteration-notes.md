@@ -124,7 +124,15 @@ Today:
 4. ~~XP bar clarity (item 2)~~: decided, see "XP gain" above. The written explanation of what XP and ranks mean is left for the Hall/profile tab (item 11).
 5. ~~Gold message and counter (item 7)~~: decided, see "Gold pop-up" above.
 
-History: ~~6, 8, 9~~ (decided, see "History top"), ~~10~~ (decided, see "Month tab fill"), 11 (needs the web search on game profile tabs).
+History: ~~6, 8, 9~~ (decided, see "History top"), ~~10~~ (decided, see "Month tab fill"), 11 **in progress** (below).
+
+**Item 11, Hall as a profile tab: in progress, nothing locked.**
+- Web search done (sources: EA player profiles and leagues; MTG Arena profile on draftsim.com; League of Legends summoner profile; RoyaleAPI achievement badges; blog.duolingo.com/achievement-badges; a Contra post on habit-app gamification; psychologyofgames.com on the overjustification effect; Frontiers in Psychology 2024 on gamified fitness apps; MIT Technology Review "Toy psychology"). Takeaways: rank and progress to the next rank lead the screen; achievements are either all shown (earned and upcoming) or a few pinned; Duolingo moved badges out of being "buried in the profile" and added personal records (longest streak, most XP in a day); wearable looks get their own area apart from stats; detail stats sit a tap away; game elements should sit on top of real progress; evidence that badges harm motivation is weak, the risk is rewarding anything other than the real behaviour, so achievements count wins only.
+- Proposed to Regi, top to bottom (not yet answered): (1) **You now:** the figure in its current rank look, rank and division, the XP bar with the locked "340 / 535" number, laurels. (2) **The ranks:** all ten figure looks in a row, earned in ink, the rest as coal silhouettes; tapping one shows its name and roughly when it comes (e.g. "Hoplite: about 6 weeks of Gold days"); one line explaining XP: "10 XP a win. A Gold day adds a bonus that grows with your streak." (3) **Records, not badges:** longest streak, total Gold days, best month.
+- Tabs become Hall, Month, Trends (Hall first, Trends last; Pillars already folded into Month).
+- Clash flagged: README "rank emblems are the only badges". Records are numbers, so they stay inside the rule; real badge icons would need an override.
+- **Open question to Regi, waiting:** "unlocked avatars (figure looks)": does he want to choose which unlocked look the figure wears on Today, or only see them in the Hall as a record? Choosing means a setting and storing the pick. Then mock the Hall in the visual companion.
+- Gold pop-up week start: the pop-up's week runs Mon–Su (from Regi's reference) but the Month grid starts on Sunday. Proposal: start Sunday to match. Asked once, not yet answered.
 - Gold pop-up week start: the pop-up's week runs Mon–Su (from Regi's reference) but the Month grid starts on Sunday. Proposal: start Sunday to match. Not yet answered. Settings: 12, 13, 14.
 
 After the brainstorm: Regi picks approaches, then a design doc (this round is a project: full written design with builder check), README updates, then the writing-plans skill.
