@@ -228,11 +228,9 @@ button.tab[aria-selected="true"] {
 button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .history-panel { padding: var(--space-5) var(--space-4) var(--space-4); }
-.history-month,
-.history-pillars { display: grid; gap: var(--space-5); align-content: start; }
-.history-pillars h2 { margin: 0; }
+.history-month { display: grid; gap: var(--space-5); align-content: start; }
 /* Pillars take the height the screen leaves them. */
-.history-pillars { --ph: clamp(160px, calc(100dvh - 440px), 420px); }
+.history-month { --ph: clamp(100px, calc(100dvh - 714px), 180px); }
 
 .month-nav { display: flex; justify-content: space-between; align-items: center; }
 .month-nav > :first-child { margin-left: calc(-1 * var(--space-2)); }

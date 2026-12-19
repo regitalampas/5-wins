@@ -56,7 +56,7 @@ function Screens() {
     Promise.all([loadState(), marker]).then(([{ log, settings }, goldShown]) => {
       logRef.current = log;
       setToday(dayKey(new Date(), settings.dayStartHour));
-      setState({ log, settings, screen: 'today', tab: 'month', goldShown });
+      setState({ log, settings, screen: 'today', tab: 'hall', goldShown });
     }, (err) => {
       console.error('Could not load the log', err);
       setLoadFailed(true);
@@ -186,7 +186,7 @@ function Screens() {
         }}
         onLog={(e: Entry) => { const k = target(); change(k, logWin(logRef.current, k, e)); }}
         onUndo={(w: WinId) => { const k = target(); change(k, undoWin(logRef.current, k, w)); }}
-        onOpenHistory={() => setState((s) => s && { ...s, screen: 'history', tab: 'month' })}
+        onOpenHistory={() => setState((s) => s && { ...s, screen: 'history', tab: 'hall' })}
         onBack={() => go('history')}
       />
     </div>

@@ -10,7 +10,7 @@ import {
 import { TrendsView } from './TrendsView';
 import { HallView } from './HallView';
 
-export type HistoryTab = 'month' | 'pillars' | 'trends' | 'hall';
+export type HistoryTab = 'hall' | 'month' | 'trends';
 
 export interface HistoryScreenProps {
   log: Log;
@@ -24,10 +24,9 @@ export interface HistoryScreenProps {
 }
 
 const TABS: { id: HistoryTab; name: string }[] = [
-  { id: 'month', name: 'Month' },
-  { id: 'pillars', name: 'Pillars' },
-  { id: 'trends', name: 'Trends' },
   { id: 'hall', name: 'Hall' },
+  { id: 'month', name: 'Month' },
+  { id: 'trends', name: 'Trends' },
 ];
 
 // The month on show survives a trip into a past day and back, and resets when
@@ -94,7 +93,7 @@ export function HistoryScreen(props: HistoryScreenProps) {
           aria-label={`Previous month, ${monthName(shiftMonth(shown, -1))}`}
           onClick={() => show(shiftMonth(shown, -1))}
         >
-          <BackArrow size={20} /> {monthName(shiftMonth(shown, -1))}
+          <BackArrow size={20} />{monthName(shiftMonth(shown, -1))}
         </button>
       ) : <span />}
       {canNext ? (
@@ -104,7 +103,7 @@ export function HistoryScreen(props: HistoryScreenProps) {
           aria-label={`Next month, ${monthName(shiftMonth(shown, 1))}`}
           onClick={() => show(shiftMonth(shown, 1))}
         >
-          {monthName(shiftMonth(shown, 1))} <BackArrow size={20} flip />
+          {monthName(shiftMonth(shown, 1))}<BackArrow size={20} flip />
         </button>
       ) : <span />}
     </nav>
@@ -112,6 +111,7 @@ export function HistoryScreen(props: HistoryScreenProps) {
 
   let panel: React.ReactNode = null;
   if (tab === 'month') {
+    const { counts, days } = monthCounts(log, shown, today);
     panel = (
       <div className="history-month" {...swipe}>
         <Month
@@ -123,14 +123,6 @@ export function HistoryScreen(props: HistoryScreenProps) {
           days={monthDays(log, shown, today)}
           onDay={openDay}
         />
-        {nav}
-      </div>
-    );
-  } else if (tab === 'pillars') {
-    const { counts, days } = monthCounts(log, shown, today);
-    panel = (
-      <div className="history-pillars" {...swipe}>
-        <h2 className="title">{name}</h2>
         <FW.Pillars counts={counts} days={days} label={`Wins in ${name}, out of ${days} days`} />
         {nav}
       </div>
