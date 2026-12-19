@@ -1,6 +1,6 @@
 # UI iteration: brainstorm notes
 
-Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top (year, icons, tabs).
+Date: 2026-12-19 · Status: brainstorm in progress (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top (year, icons, tabs), Month tab fill.
 
 Running record of Regi's UI comments after first using the app on the iPhone, and what's been decided. A fresh session should read this, then continue the brainstorm from "Open questions".
 
@@ -110,13 +110,21 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - README overrides Regi approved: icons beyond the five symbols (arrow and gear only); centred tab names (README: "left-align text").
 - Rejected: a spearhead arrow in Champion's style.
 
+### Month tab fill (item 10)
+- **Locked by Regi** (option A: "much cleaner"). Working reference: `docs/superpowers/mockups/month-fill.html` (needs the preview server on :4173; the left phone).
+- The month's `Pillars` sit under the day grid on the Month tab, then the ← / → month nav. The Pillars tab is removed: History has Month, Trends, Hall (order settled under item 11). Swipe and arrows move both together.
+- Pillar height in the mockup is 130px; for the build, size them to the space left on a 390×844 screen so Month never scrolls there (my call), keeping the existing clamp idea.
+- **Scale stays "days so far":** in the current month each pillar is out of the days up to today (a full pillar = that win every day so far; the coal cap is the misses); past months use their full length. Regi first assumed full month; after the explanation he kept days so far. No "Out of N days" text (Regi: clutter).
+- Fits the README ("History is the month and the pillars"); no override.
+- Rejected: the chosen day's deeds under the month (changes what a tap does); a bigger month.
+
 ## Open questions, in order
 
 Today:
 4. ~~XP bar clarity (item 2)~~: decided, see "XP gain" above. The written explanation of what XP and ranks mean is left for the Hall/profile tab (item 11).
 5. ~~Gold message and counter (item 7)~~: decided, see "Gold pop-up" above.
 
-History: ~~6, 8, 9~~ (decided, see "History top"), 10, 11 (needs the web search on game profile tabs).
+History: ~~6, 8, 9~~ (decided, see "History top"), ~~10~~ (decided, see "Month tab fill"), 11 (needs the web search on game profile tabs).
 - Gold pop-up week start: the pop-up's week runs Mon–Su (from Regi's reference) but the Month grid starts on Sunday. Proposal: start Sunday to match. Not yet answered. Settings: 12, 13, 14.
 
 After the brainstorm: Regi picks approaches, then a design doc (this round is a project: full written design with builder check), README updates, then the writing-plans skill.

@@ -1,0 +1,106 @@
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/tokens.css">
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/components/bundle.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(3, 360px); gap: 24px; }
+  .cap h3 { margin: 10px 0 2px; } .cap p { margin: 0 0 8px; }
+  .phone { overflow-y: auto !important; position: relative; width: 360px; height: 844px; overflow: hidden; background: var(--ground); color: var(--ink); }
+  .phone .label { text-transform: none; letter-spacing: normal; }
+  .hist { display: grid; grid-template-rows: auto auto 1fr; height: 100%; }
+
+  button.back {
+    appearance: none; border: 0; border-radius: 0; margin: 0; padding: 0 var(--space-2);
+    min-height: var(--target-min); min-width: var(--target-min); background: none; color: var(--ink); cursor: pointer;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+  }
+  button.ico { text-decoration: none; display: grid; place-items: center; padding: 0; }
+  button.ico svg { display: block; }
+  .history-top { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) calc(var(--space-4) - var(--space-2)) 0; }
+  .tabs { display: flex; gap: var(--seam); padding: 0 var(--space-4); }
+  button.tab {
+    appearance: none; flex: 1; margin: 0; padding: 0; min-height: var(--target-min); border: 0;
+    border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink-muted); text-align: left; cursor: pointer;
+  }
+  .centred button.tab { text-align: center; }
+  button.tab.on { color: var(--ink); border-bottom: 3px solid var(--ink); }
+  .panel { padding: var(--space-5) var(--space-4) var(--space-4); display: grid; gap: var(--space-5); align-content: start; }
+  .month-nav { display: flex; justify-content: space-between; align-items: center; }
+  .month-nav > :first-child { margin-left: calc(-1 * var(--space-2)); }
+  .month-nav > :last-child { margin-right: calc(-1 * var(--space-2)); }
+  .month-nav button.back { display: inline-flex; align-items: center; gap: var(--space-1); text-decoration: none; }
+  .yr .fw-month h2::after { content: '2026'; display: block; font-family: var(--font-text); font-weight: 600; font-size: 17px; line-height: 1.2; margin-top: var(--space-1); color: var(--ink-muted); }
+  .month-nav .is-off { color: var(--ink-muted); opacity: .45; cursor: default; }
+
+  .centred button.tab { text-align: center; }
+  .big .fw-mark { width: 42px; height: 42px; }
+  .big .fw-days { row-gap: var(--space-4); }
+  .day { display: grid; gap: var(--space-2); }
+  .day h3 { margin: 0; }
+  .day ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .day li { display: flex; align-items: center; gap: var(--space-3); min-height: 40px; border-top: 1px solid var(--line); }
+  .day li:last-child { border-bottom: 1px solid var(--line); }
+  .day li .fw-sigil { color: var(--w); }
+  .day .edit { justify-self: start; margin-left: calc(-1 * var(--space-2)); }
+  .sel .fw-day:nth-of-type(19) { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+
+<h2>Filling the bottom of the Month tab (item 10). Locked: A</h2>
+<p class="subtitle">Real month and pillars from the bundle; December, 19 days in. Header and tabs as locked. Phones are 844 tall, like your iPhone; scroll inside a phone if it overflows.</p>
+
+<div class="grid">
+  <div class="option cap" data-choice="pillars" onclick="toggleSelect(this)"><div class="content"><h3>A. Pillars move under the month (locked)</h3><p>The month's pillars sit below the grid and the Pillars tab goes away: Month, Trends, Hall. Both already show the same month with the same arrows; one look says which days and which wins.</p></div></div>
+  <div class="option cap" data-choice="day" onclick="toggleSelect(this)"><div class="content"><h3>B. The chosen day&rsquo;s deeds (rejected)</h3><p>Tapping a day selects it and lists what you did, with "Edit day" to open it as now. Opens on today. Changes what a tap does.</p></div></div>
+  <div class="option cap" data-choice="bigger" onclick="toggleSelect(this)"><div class="content"><h3>C. A bigger month (rejected)</h3><p>Day marks grow from 32 to 42px and rows spread out, so the month itself fills the space. Nothing new; still some empty ground on a tall phone.</p></div></div>
+  <div class="phone" id="p0"></div>
+  <div class="phone" id="p1"></div>
+  <div class="phone" id="p2"></div>
+</div>
+
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react-dom.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/bundle.js"></script>
+<script>
+(function () {
+  const h = React.createElement, FW = window.FiveWins;
+  const ALL = ['mental', 'physical', 'spiritual', 'financial', 'heart'];
+  const pick = (n, s) => ALL.slice(s % 5).concat(ALL.slice(0, s % 5)).slice(0, n);
+  const counts = [5, 3, 5, 5, 4, 2, 5, 5, 0, 5, 5, 5, 3, 5, 5, 3, 5, 5, 5];
+  const days = counts.map((n, i) => pick(n, i));
+  const per = { physical: 0, mental: 0, spiritual: 0, financial: 0, heart: 0 };
+  days.forEach((o) => o.forEach((w) => per[w]++));
+  const PLAIN = 'M4 24 21 9V18.5H44V29.5H21V39Z';
+  function gear() {
+    const n = 8, ro = 21, ri = 16.5, pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, w = Math.PI / n * 0.55;
+      [[ri, a - w * 1.25], [ro, a - w * 0.75], [ro, a + w * 0.75], [ri, a + w * 1.25]].forEach(([r, t]) => pts.push(`${(24 + r * Math.cos(t)).toFixed(1)} ${(24 + r * Math.sin(t)).toFixed(1)}`));
+    }
+    const c = (r) => `M${24 - r} 24A${r} ${r} 0 1 0 ${24 + r} 24A${r} ${r} 0 1 0 ${24 - r} 24Z`;
+    return 'M' + pts.join('L') + 'Z' + c(7);
+  }
+  const Icon = ({ d, size = 28 }) => h('svg', { width: size, height: size, viewBox: '0 0 48 48', 'aria-hidden': true }, h('path', { d, fill: 'currentColor', fillRule: 'evenodd' }));
+  const DEEDS = { physical: 'Run', mental: 'Read', spiritual: 'Pray', financial: 'Side hustle', heart: 'Call grandma' };
+  const NAMES = { physical: 'Physical', mental: 'Mental', spiritual: 'Spiritual', financial: 'Financial', heart: 'Heart' };
+
+  function Hist({ mode }) {
+    const tabNames = mode === 'pillars' ? ['Month', 'Trends', 'Hall'] : ['Month', 'Pillars', 'Trends', 'Hall'];
+    const top = h('header', { className: 'history-top' },
+      h('button', { className: 'back ico', 'aria-label': 'Back' }, h(Icon, { d: PLAIN })),
+      h('button', { className: 'back ico', 'aria-label': 'Settings' }, h(Icon, { d: gear() })));
+    const tabs = h('div', { className: 'tabs centred' },
+      tabNames.map((t, i) => h('button', { key: t, className: 'tab label' + (i === 0 ? ' on' : '') }, t)));
+    const nav = h('nav', { className: 'month-nav' }, h('button', { className: 'back label' }, h(Icon, { d: PLAIN, size: 20 }), 'November'), h('span'));
+    const month = h(FW.Month, { name: 'December', length: 31, offset: 2, today: 19, days });
+    let extra = null;
+    if (mode === 'pillars') extra = h(FW.Pillars, { counts: per, days: 19, height: 130, label: 'Wins in December, out of 19 days' });
+    if (mode === 'day') extra = h('section', { className: 'day' },
+      h('h3', { className: 'heading' }, 'Sat 19'),
+      h('ul', null, ALL.slice().sort((a, b) => ['physical','mental','spiritual','financial','heart'].indexOf(a) - ['physical','mental','spiritual','financial','heart'].indexOf(b)).map((w) =>
+        h('li', { key: w, style: { '--w': `var(--win-${w})` } }, h(FW.Sigil, { win: w, size: 24 }), h('span', { className: 'body' }, DEEDS[w])))),
+      h('button', { className: 'back label edit' }, 'Edit day'));
+    return h('div', { className: 'hist yr' + (mode === 'bigger' ? ' big' : '') + (mode === 'day' ? ' sel' : '') }, top, tabs,
+      h('div', { className: 'panel' }, month, extra, nav));
+  }
+  ['pillars', 'day', 'bigger'].forEach((m, i) =>
+    ReactDOM.createRoot(document.getElementById('p' + i)).render(h('div', { 'data-theme': 'climb', style: { height: '100%' } }, h(Hist, { mode: m }))));
+})();
+</script>
