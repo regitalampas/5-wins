@@ -107,3 +107,7 @@ button.fw-deed:active,button.fw-deed.is-done{background:var(--coal);color:var(--
 [data-theme="gold"] button.fw-deed:active,[data-theme="gold"] button.fw-deed.is-done{color:var(--on-win)}
 [data-theme="gold"] .fw-sheet button.fw-btn:not(.is-quiet){color:var(--on-win)}
 [data-theme="gold"] .fw-sheet button.fw-btn:not(.is-quiet):hover{background:var(--on-win);color:var(--coal)}
+
+/* A chosen or pressed deed is coal: its focus ring takes the win colour (on-win is near-black and vanishes). */
+button.fw-deed.is-done:focus-visible,button.fw-deed:active:focus-visible{outline-color:var(--w)}
+[data-theme="gold"] button.fw-deed.is-done:focus-visible,[data-theme="gold"] button.fw-deed:active:focus-visible{outline-color:var(--on-win)}
