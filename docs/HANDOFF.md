@@ -26,4 +26,11 @@ We're iterating on the UI of **5 wins**, my mobile PWA for logging five daily wi
 - Long custom rank names get ellipsized and hide the division numeral.
 - Android maskable icon may clip.
 
-**Round 1 UI brainstorm in progress:** read `docs/superpowers/specs/2026-12-19-ui-iteration-notes.md` for Regi's comments, the standing design-system rule, what's decided (climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top, Month tab fill, Hall as a profile tab, Settings, each with a reference mockup in `docs/superpowers/mockups/`) and the open questions in order. All 14 items are settled. Next: lay out the build approaches (bundle edit vs. app-side), Regi picks, then the design doc with builder check, then README updates and the plan.
+**Round 1 UI: design settled, design doc next.** `docs/superpowers/specs/2026-12-19-ui-iteration-notes.md` holds Regi's 14 comments, the standing design-system rule, every locked decision (climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top, Month tab fill, Hall as a profile tab, Settings), each with a reference mockup in `docs/superpowers/mockups/` (they load the real bundle from the preview server on :4173), and the build approach (C: port `Ascent`, `WinDock`, `DeedSheet` and `Month` into `src/ui/` as typed, tested components; the bundle files stay untouched).
+
+**Next steps, in order:**
+1. Use the brainstorming skill's "Written Design": write the full design doc for round 1 at `docs/superpowers/specs/2026-12-19-round-1-ui-design.md`, from the notes (don't reopen locked decisions; the notes' "my call" items go in as the builder's defaults, marked as such).
+2. Run the builder check (fresh subagent with the brainstorming skill's `builder-check-prompt.md`). Settle what the notes answer; bring Regi only what he alone can decide, in one message.
+3. Regi approves the doc. **Nothing gets built before that.**
+4. Update `design-system/README.md` with the round 1 overrides listed in the notes, and commit.
+5. Invoke writing-plans, then implement in this repo on `feat/5-wins` (keep `npm test` passing; check each screen at 390×844 and 375×667).

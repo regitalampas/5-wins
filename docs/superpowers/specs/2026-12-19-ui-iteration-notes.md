@@ -1,6 +1,6 @@
 # UI iteration: brainstorm notes
 
-Date: 2026-12-19 · Status: round 1 looks all locked; build approach next (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top (year, icons, tabs), Month tab fill, Hall, Settings.
+Date: 2026-12-19 · Status: round 1 looks and build approach locked; design doc next (nothing built yet). Locked so far: climb, figure per rank, beam pulse, panel colours, XP gain, Gold pop-up, History top (year, icons, tabs), Month tab fill, Hall, Settings.
 
 Running record of Regi's UI comments after first using the app on the iPhone, and what's been decided. A fresh session should read this, then continue the brainstorm from "Open questions".
 
@@ -142,6 +142,11 @@ Running record of Regi's UI comments after first using the app on the iPhone, an
 - **Rank names locked (14):** the section goes; ranks always use the default names (Mortal … Olympian). Names already saved in settings are ignored (builder decides whether to drop the field from storage; import must still accept old backups that carry it). Fixes the known "long custom rank names hide the division numeral".
 - Fits the README: a tab in a win colour stands for that win, like a dock slab. No override.
 
+### Build approach
+- **Locked by Regi: C, bring the four bundle components into the app.** Port `Ascent`, `WinDock`, `DeedSheet` and `Month` from `design-system/components/bundle.js` into `src/ui/` as typed components (starting from the bundle's code), and build the round 1 changes there with tests: the climb rig and per-rank figure (from `mockups/climb-rig.html` and `mockups/figure-ranks.html`), the beam pulse, the dock and sheet colours, the year under the month name. `Sigil`, `DayMark`, `Pillars`, `Button` and `Field` stay in the bundle. `bundle.js`/`bundle.css` themselves are not edited.
+- Considered: A, edit the vendored bundle (untyped, untested, overwritten if the bundle is re-exported); B, layer on top of the untouched bundle as the mockups do (`figure={false}`, injected SVG, CSS overrides of `.fw-*`; breaks quietly on any bundle change).
+- Consequence: the bundle no longer shows how those four look. The README stays the written guide and gets the round 1 rules.
+
 ## Open questions, in order
 
 Today:
@@ -152,7 +157,7 @@ History: ~~6, 8, 9~~ (decided, see "History top"), ~~10~~ (decided, see "Month t
 
 Settings: ~~12, 13, 14~~ (decided, see "Settings").
 
-All round 1 comments are settled. **Next:** lay out the build approaches (bundle edit vs. app-side for the climb, figure, beam, dock/sheet colours and the month year), Regi picks, then the design doc.
+All round 1 comments are settled and the build approach is chosen (C, see "Build approach"). **Next, in a fresh session:** write the full design doc from these notes, run the builder check, bring Regi any questions only he can answer, get his approval, then write the README updates and invoke writing-plans. Nothing is built before Regi approves the design doc.
 
 After the brainstorm: Regi picks approaches, then a design doc (this round is a project: full written design with builder check), README updates, then the writing-plans skill.
 
