@@ -1,12 +1,9 @@
 import { addDays, daysBetween, isGold } from './days';
 import { streakTimeline } from './streak';
 import type { DayKey, Log } from './types';
-import { levelFromXp, xpByDay, totalXp, type Level } from './xp';
+import { CYCLE_XP, levelFromXp, levelSize, totalXp, xpByDay, type Level } from './xp';
 
-const LEVELS_PER_PRESTIGE = 30;
 const RANKS = 10;
-const levelSize = (n: number) => 500 + 35 * n;
-const CYCLE_XP = Array.from({ length: LEVELS_PER_PRESTIGE }, (_, n) => levelSize(n)).reduce((a, b) => a + b);
 
 /** Total XP at which level `index` (0..29) of `prestige` starts. */
 export function levelStartXp(index: number, prestige: number): number {

@@ -107,10 +107,9 @@ test('prestige dates', () => {
   expect(dates[1]).toBe(lastCross[1]);
   expect(lastCross[1]).not.toBe(firstCross[1]);
   // A rank the second cycle hasn't reached keeps its first-cycle date.
-  const reachedAbs = level.prestige * 10 + level.rank;
-  if (reachedAbs % 10 < 9 && level.prestige >= 1) {
-    expect(dates[9]).toBe(firstCross[9]);
-  }
+  expect(level.prestige * 10 + level.rank).toBeLessThan(19);
+  expect(firstCross[9]).toBeDefined();
+  expect(dates[9]).toBe(firstCross[9]);
 });
 
 test('records', () => {

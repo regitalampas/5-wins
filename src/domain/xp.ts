@@ -3,7 +3,7 @@ import { streakTimeline } from './streak';
 import type { DayKey, Entry, Log } from './types';
 
 const XP_PER_WIN = 10;
-const LEVELS_PER_PRESTIGE = 30;
+export const LEVELS_PER_PRESTIGE = 30;
 const DIVISIONS = 3;
 const DIVISION_LABELS = ['I', 'II', 'III'] as const;
 
@@ -47,8 +47,8 @@ export interface Level {
   size: number;
 }
 
-const levelSize = (n: number) => 500 + 35 * n;
-const CYCLE_XP = Array.from({ length: LEVELS_PER_PRESTIGE }, (_, n) => levelSize(n)).reduce((a, b) => a + b);
+export const levelSize = (n: number) => 500 + 35 * n;
+export const CYCLE_XP = Array.from({ length: LEVELS_PER_PRESTIGE }, (_, n) => levelSize(n)).reduce((a, b) => a + b);
 
 export function levelFromXp(xp: number): Level {
   const total = Math.max(0, xp);
