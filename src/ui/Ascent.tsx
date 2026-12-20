@@ -62,7 +62,12 @@ export function Ascent(props: AscentProps) {
   }
 
   // The Gold view's per-frame attributes, written straight to the DOM so the push-in doesn't re-render.
+  // The last k drawn. Draws at the same k are skipped, so the filter isn't rebuilt every frame below five wins.
+  // Every render resets it to NaN (see below): React's own writes may have changed the DOM since.
+  const lastK = useRef(NaN);
   function drawGold(k: number) {
+    if (k === lastK.current) return;
+    lastK.current = k;
     const F = goldFrame(k);
     zoom.current?.setAttribute('transform', F.transform);
     lower.current?.setAttribute('opacity', String(F.lower));
@@ -166,6 +171,9 @@ export function Ascent(props: AscentProps) {
     raf.current = 0;
   }, []);
 
+  // React writes these attributes from this render's frame, which can be stale (undo from Gold),
+  // so the cache can't be trusted past a render: the next draw must write.
+  lastK.current = NaN;
   const F = goldFrame(goldK(performance.now()));
   // A step. The top one is the plinth: its face, shade and stars take refs for the push-in.
   const stepAt = (s: Step, k: number) => {
