@@ -5,7 +5,13 @@
   (--safe-top 59px, --safe-bottom 34px): 390 x 518 px, svg padded 0 16px,
   so the viewBox (360x580, xMidYMax meet) scales by 518/580 = 0.893 and
   390 / 0.893 = 437 viewBox units show across the screen.
-  Starting values, before tuning: GOLD_ZOOM 2.6, GOLD_TREAD_Y 390, GOLD_GROW 2, GOLD_GLOW_SCALE 1, GOLD_VIEW_W 437.
+  Signed-off framing (tuned 2026-12-20): GOLD_ZOOM 3.2 · GOLD_TREAD_Y 390 · GOLD_GROW 2 · GOLD_GLOW_SCALE 1 · GOLD_VIEW_W 437.
+  Measured at that size: plinth 334px = 85.7% of 390; tread 348px from the top = 67.2%
+  (top of the lower third); figure 22% (Mortal), 25% (Hero), 31% (Olympian, halo included)
+  of the 518px area. Gold ground shows beside the beam on both sides; the glow is masked
+  out above the screen at this zoom, so it does not need narrowing (GOLD_GLOW_SCALE 1).
+  In a desktop browser without safe areas the area is 390x611 and 392 units show across,
+  so the same zoom puts the plinth at 95%; the iPhone Home Screen is the target.
 -->
 <link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/tokens.css">
 <link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/components/bundle.css">
@@ -207,7 +213,7 @@ function starsOn(s,k){ const out=[];
 
 // ---- Gold view ----
 // Framing numbers; the sliders below change them live.
-const V={ zoom:2.6, treadY:390, grow:2, glow:1 };
+const V={ zoom:3.2, treadY:390, grow:2, glow:1 };
 const PUSH_MS=1200, Y5=STEPS[4].y, H5=STEPS[4].h;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function goldFrame(k){
