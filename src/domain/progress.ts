@@ -48,6 +48,17 @@ export function daysToRank(
   return Math.ceil(remaining / avg);
 }
 
+/**
+ * The level now, when today's XP took total XP into a new rank or prestige (a new division
+ * alone doesn't count); otherwise null.
+ */
+export function rankReachedToday(log: Log, today: DayKey): Level | null {
+  const byDay = xpByDay(log, today);
+  const now = levelFromXp(totalXp(log, today));
+  const before = levelFromXp(totalXp(log, today) - (byDay.get(today) ?? 0));
+  return now.rank !== before.rank || now.prestige !== before.prestige ? now : null;
+}
+
 export function estimateText(days: number): string {
   if (days <= 21) return `about ${days} ${days === 1 ? 'day' : 'days'}`;
   if (days <= 91) return `about ${Math.round(days / 7)} weeks`;

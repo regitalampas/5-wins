@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { FW } from '../fivewins';
 import { addDays, isGold, localIso, orderOf, weekday } from '../domain/days';
 import { currentStreak } from '../domain/streak';
+import { rankReachedToday } from '../domain/progress';
 import { levelFromXp, totalXp } from '../domain/xp';
 import { WINS, type DayKey, type Entry, type Log, type Settings, type WinId } from '../domain/types';
 import { StatusBar } from './StatusBar';
@@ -63,6 +64,7 @@ export function TodayScreen(props: TodayScreenProps) {
   const streak = useMemo(() => currentStreak(log, today), [log, today]);
   const total = useMemo(() => totalXp(log, today), [log, today]);
   const level = useMemo(() => levelFromXp(total), [total]);
+  const reached = useMemo(() => rankReachedToday(log, today), [log, today]);
   const yesterday = orderOf(log[addDays(today, -1)] ?? []);
 
   // What the status bar and figure show trails the saved log: each gain flies to the bar
@@ -257,7 +259,7 @@ export function TodayScreen(props: TodayScreenProps) {
         </div>
       ) : null}
       {popup ? (
-        <GoldPopup streak={streak.count} today={today} log={log} level={level} onClose={closePopup} />
+        <GoldPopup streak={streak.count} today={today} log={log} level={level} reached={reached} onClose={closePopup} />
       ) : null}
     </div>
   );

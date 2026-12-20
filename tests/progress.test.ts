@@ -1,7 +1,7 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { addDays } from '../src/domain/days';
 import {
-  daysToRank, estimateText, levelStartXp, nextRank, rankReachedDates, records, shortDay,
+  daysToRank, estimateText, levelStartXp, nextRank, rankReachedDates, rankReachedToday, records, shortDay,
 } from '../src/domain/progress';
 import { WINS, type Entry, type Log } from '../src/domain/types';
 import { levelFromXp, totalXp, xpByDay } from '../src/domain/xp';
@@ -167,4 +167,43 @@ test('shortDay', () => {
   expect(shortDay('2025-11-19', '2026-12-20')).toBe('19 Nov 2025');
   expect(shortDay('2026-11-19', '2026-12-20')).toBe('19 Nov');
   expect(shortDay('2026-11-19')).toBe('19 Nov');
+});
+
+describe('rankReachedToday', () => {
+  /** The first run of Gold days ending today whose last day changes the level in the way `when` says. */
+  function crossing(when: (before: ReturnType<typeof levelFromXp>, now: ReturnType<typeof levelFromXp>) => boolean) {
+    for (let n = 1; n < 400; n++) {
+      const log = goldRun(n);
+      const before = { ...log };
+      delete before[TODAY];
+      if (when(levelFromXp(totalXp(before, TODAY)), levelFromXp(totalXp(log, TODAY)))) return log;
+    }
+    throw new Error('no crossing found');
+  }
+
+  test('today takes you into a new rank', () => {
+    const log = crossing((a, b) => a.rank === 0 && b.rank === 1);
+    expect(rankReachedToday(log, TODAY)).toMatchObject({ rank: 1, prestige: 0 });
+  });
+
+  test('already in the rank before today: null', () => {
+    const log = crossing((a, b) => a.rank === 1 && b.rank === 1 && a.index !== b.index);
+    expect(rankReachedToday(log, TODAY)).toBeNull();
+  });
+
+  test('only a new division today: null', () => {
+    const log = crossing((a, b) => a.rank === 0 && b.rank === 0 && a.index !== b.index);
+    expect(rankReachedToday(log, TODAY)).toBeNull();
+  });
+
+  test('today takes you into the next prestige', () => {
+    const log = crossing((a, b) => a.prestige === 0 && b.prestige === 1);
+    expect(rankReachedToday(log, TODAY)).toMatchObject({ prestige: 1, rank: 0 });
+  });
+
+  test('nothing today: null', () => {
+    const log = goldRun(10, addDays(TODAY, -1));
+    expect(rankReachedToday(log, TODAY)).toBeNull();
+    expect(rankReachedToday({}, TODAY)).toBeNull();
+  });
 });

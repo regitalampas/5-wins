@@ -2,6 +2,7 @@
 import { isGold, orderOf, weekKeys } from '../domain/days';
 import { estimateText } from '../domain/progress';
 import type { DayKey, Log, WinId } from '../domain/types';
+import { rankLabel, type Level } from '../domain/xp';
 
 /** Once a day, on today's own screen, when today is Gold. Never for an edited past day. */
 export function shouldOpenPopup(args: {
@@ -23,6 +24,11 @@ export function projectionText(name: string, days: number | null): string {
 /** The pop-up heading under the streak number. */
 export function goldStreakLabel(n: number): string {
   return n === 1 ? 'Gold day in a row' : 'Gold days in a row';
+}
+
+/** The rank row, when today's wins reached a new rank. */
+export function rankLineText(level: Level): string {
+  return `Now ${rankLabel(level)}`;
 }
 
 const LETTERS = ['Su', 'M', 'Tu', 'W', 'Th', 'F', 'Sa'];

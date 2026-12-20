@@ -5,7 +5,7 @@ import { daysToRank, nextRank } from '../domain/progress';
 import type { DayKey, Log } from '../domain/types';
 import { RANK_NAMES, type Level } from '../domain/xp';
 import { Emblem } from './emblems';
-import { goldStreakLabel, popupWeek, projectionText } from './popup';
+import { goldStreakLabel, popupWeek, projectionText, rankLineText } from './popup';
 
 export interface GoldPopupProps {
   /** Gold days in a row, today included. */
@@ -14,10 +14,12 @@ export interface GoldPopupProps {
   log: Log;
   /** The true level now. */
   level: Level;
+  /** The rank or prestige today's wins reached, if any. */
+  reached: Level | null;
   onClose(): void;
 }
 
-export function GoldPopup({ streak, today, log, level, onClose }: GoldPopupProps) {
+export function GoldPopup({ streak, today, log, level, reached, onClose }: GoldPopupProps) {
   const panel = useRef<HTMLElement>(null);
   const id = useId();
   const week = useMemo(() => popupWeek(log, today), [log, today]);
@@ -63,6 +65,12 @@ export function GoldPopup({ streak, today, log, level, onClose }: GoldPopupProps
           ))}
         </div>
         <hr className="gp-rule" />
+        {reached && (
+          <div className="gp-proj">
+            <Emblem rank={reached.rank} size={32} />
+            <p className="body">{rankLineText(reached)}</p>
+          </div>
+        )}
         <div className="gp-proj">
           <Emblem rank={next.rank} size={32} />
           <p className="body">{projectionText(RANK_NAMES[next.rank], days)}</p>

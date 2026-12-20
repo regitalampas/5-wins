@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { POPUP_RANK_WAIT_MS, goldStreakLabel, popupStep, popupWeek, projectionText, shouldOpenPopup } from '../src/ui/popup';
+import { POPUP_RANK_WAIT_MS, goldStreakLabel, popupStep, popupWeek, projectionText, rankLineText, shouldOpenPopup } from '../src/ui/popup';
+import { levelFromXp } from '../src/domain/xp';
+import { levelStartXp } from '../src/domain/progress';
 import type { Entry, Log, WinId } from '../src/domain/types';
 import { WINS } from '../src/domain/types';
 
@@ -129,4 +131,10 @@ it('goldStreakLabel', () => {
   expect(goldStreakLabel(1)).toBe('Gold day in a row');
   expect(goldStreakLabel(2)).toBe('Gold days in a row');
   expect(goldStreakLabel(0)).toBe('Gold days in a row');
+});
+
+describe('rankLineText', () => {
+  it('names the rank reached', () => {
+    expect(rankLineText(levelFromXp(levelStartXp(3, 0)))).toBe('Now Initiate I');
+  });
 });
