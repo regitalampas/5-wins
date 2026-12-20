@@ -25,7 +25,8 @@ const firstLogged = (log: Log, today: DayKey): DayKey | undefined =>
 
 /**
  * Days until total XP reaches the start of `target`'s division I, at the pace of
- * the last 14 days (empty days count 0). Null when there's too little history
+ * the last 14 days, or of the days since the first log when that's fewer
+ * (empty days count 0). Null when there's too little history
  * (first logged day under 7 days back) or the pace is 0. 0 if already reached.
  */
 export function daysToRank(
@@ -37,9 +38,10 @@ export function daysToRank(
   if (!first) return null;
   if (daysBetween(first, today).length < 7) return null;
   const xp = xpByDay(log, today);
+  const window = Math.min(14, daysBetween(first, today).length);
   let recent = 0;
-  for (let i = 0; i < 14; i++) recent += xp.get(addDays(today, -i)) ?? 0;
-  const avg = recent / 14;
+  for (let i = 0; i < window; i++) recent += xp.get(addDays(today, -i)) ?? 0;
+  const avg = recent / window;
   const remaining = levelStartXp(target.rank * 3, target.prestige) - totalXp(log, today);
   if (remaining <= 0) return 0;
   if (!(avg > 0)) return null;

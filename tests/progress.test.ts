@@ -39,11 +39,43 @@ test('fewer than 7 days', () => {
   const got = daysToRank(log, TODAY, target);
   const xp = xpByDay(log, TODAY);
   let sum = 0;
-  for (let i = 0; i < 14; i++) sum += xp.get(addDays(TODAY, -i)) ?? 0;
-  const expected = Math.ceil((levelStartXp(3, 0) - totalXp(log, TODAY)) / (sum / 14));
+  for (let i = 0; i < 7; i++) sum += xp.get(addDays(TODAY, -i)) ?? 0;
+  const expected = Math.ceil((levelStartXp(3, 0) - totalXp(log, TODAY)) / (sum / 7));
   expect(got).toBe(expected);
   expect(Number.isInteger(got) && got! > 0).toBe(true);
   expect(daysToRank({}, TODAY, target)).toBeNull();
+});
+
+test('averages over the days since the first log when fewer than 14', () => {
+  const threeWins = WINS.slice(0, 3).map(e);
+  const log: Log = {};
+  for (let i = 0; i < 7; i++) log[addDays(TODAY, -i)] = threeWins;
+  const xp = xpByDay(log, TODAY);
+  let sum = 0;
+  for (let i = 0; i < 7; i++) sum += xp.get(addDays(TODAY, -i)) ?? 0;
+  expect(sum / 7).toBe(30);
+  const target = { rank: 1, prestige: 0 };
+  expect(daysToRank(log, TODAY, target)).toBe(
+    Math.ceil((levelStartXp(3, 0) - totalXp(log, TODAY)) / 30),
+  );
+});
+
+test('still averages over 14 days with a longer log', () => {
+  const threeWins = WINS.slice(0, 3).map(e);
+  const log: Log = {};
+  for (let i = 0; i < 20; i++) if (i < 7) log[addDays(TODAY, -i)] = threeWins;
+  log[addDays(TODAY, -19)] = [e(WINS[0])];
+  const xp = xpByDay(log, TODAY);
+  let sum = 0;
+  for (let i = 0; i < 14; i++) sum += xp.get(addDays(TODAY, -i)) ?? 0;
+  expect(sum / 14).toBe(15);
+  expect(daysToRank(log, TODAY, { rank: 1, prestige: 0 })).toBe(
+    Math.ceil((levelStartXp(3, 0) - totalXp(log, TODAY)) / 15),
+  );
+});
+
+test('null under 7 days of history', () => {
+  expect(daysToRank({ [TODAY]: goldDay }, TODAY, { rank: 1, prestige: 0 })).toBeNull();
 });
 
 test('already reached gives 0', () => {
