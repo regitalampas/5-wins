@@ -75,7 +75,7 @@ test('insights: spiritual last on 18 of 30 days', () => {
   const log = build(30, (i) => (i < 18 ? [...gold().filter((x) => x.win !== 'spiritual'), e('spiritual')] : gold()));
   // every day is gold; spiritual is the final entry on the first 18, heart on the rest.
   const out = insights(log, TODAY);
-  expect(out).toContain('Spiritual came last on 18 of your last 30 days.');
+  expect(out).toContain('Spiritual came last or went undone on 18 of your last 30 days.');
 });
 
 test('insights: most-missed needs 5 misses; weekday line; max 3; ordered by score', () => {

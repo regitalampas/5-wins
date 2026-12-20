@@ -106,7 +106,7 @@ export function insights(log: Log, today: DayKey): string[] {
   const last = best(WINS.map((w) => ({ score: (off[w].last + off[w].missed) / d, value: w })));
   if (last.score >= 0.4) {
     const n = off[last.value].last + off[last.value].missed;
-    candidates.push({ score: last.score, text: `${cap(last.value)} came last on ${n} of your last ${d} days.` });
+    candidates.push({ score: last.score, text: `${cap(last.value)} came last or went undone on ${n} of your last ${d} days.` });
   }
 
   // 3. weekday

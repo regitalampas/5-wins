@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { popupStep, popupWeek, projectionText, shouldOpenPopup } from '../src/ui/popup';
+import { goldStreakLabel, popupStep, popupWeek, projectionText, shouldOpenPopup } from '../src/ui/popup';
 import type { Entry, Log, WinId } from '../src/domain/types';
 import { WINS } from '../src/domain/types';
 
@@ -101,4 +101,10 @@ describe('popupStep (pending pop-up on Today)', () => {
     const due = shouldOpenPopup({ today: T, dayOnScreen: T, gold: true, shownFor: T });
     expect(popupStep(false, { type: 'mount', due }).open).toBe(false);
   });
+});
+
+it('goldStreakLabel', () => {
+  expect(goldStreakLabel(1)).toBe('Gold day in a row');
+  expect(goldStreakLabel(2)).toBe('Gold days in a row');
+  expect(goldStreakLabel(0)).toBe('Gold days in a row');
 });

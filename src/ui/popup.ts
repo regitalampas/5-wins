@@ -20,6 +20,11 @@ export function projectionText(name: string, days: number | null): string {
   return days ? `${name} in ${estimateText(days)}` : KEEP_LOGGING;
 }
 
+/** The pop-up heading under the streak number. */
+export function goldStreakLabel(n: number): string {
+  return n === 1 ? 'Gold day in a row' : 'Gold days in a row';
+}
+
 const LETTERS = ['Su', 'M', 'Tu', 'W', 'Th', 'F', 'Sa'];
 const NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 

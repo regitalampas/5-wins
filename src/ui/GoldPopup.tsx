@@ -5,7 +5,7 @@ import { daysToRank, nextRank } from '../domain/progress';
 import type { DayKey, Log } from '../domain/types';
 import { RANK_NAMES, type Level } from '../domain/xp';
 import { Emblem } from './emblems';
-import { popupWeek, projectionText } from './popup';
+import { goldStreakLabel, popupWeek, projectionText } from './popup';
 
 export interface GoldPopupProps {
   /** Gold days in a row, today included. */
@@ -50,7 +50,7 @@ export function GoldPopup({ streak, today, log, level, onClose }: GoldPopupProps
       >
         <div className="gp-head">
           <p id={`${id}n`} className="gp-count">{streak}</p>
-          <p id={`${id}l`} className="heading">Gold days in a row</p>
+          <p id={`${id}l`} className="heading">{goldStreakLabel(streak)}</p>
         </div>
         <div className="gp-week">
           {week.map((d) => (
