@@ -35,10 +35,10 @@ button.fw-slabbtn.is-done:focus-visible{outline-color:var(--on-win)}
 .fw-month{color:var(--ink);display:grid;gap:var(--space-4)}
 .fw-month header{display:flex;justify-content:space-between;align-items:center}
 .fw-goldcount{display:flex;align-items:center;gap:var(--space-2);color:var(--gold)}
-.fw-days{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--space-2) 0}
-button.fw-day{background:none;padding:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
-.fw-daynum{color:var(--ink-muted);font-variant-numeric:tabular-nums;text-align:center}
-.fw-day.is-today .fw-daynum{color:var(--ink);font-weight:600}
+.fw-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
+button.fw-day{background:none;padding:0;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.fw-daynum{line-height:14px;color:var(--ink-muted);font-variant-numeric:tabular-nums;text-align:center}
+.fw-day.is-today .fw-daynum{line-height:14px;color:var(--ink);font-weight:600}
 button.fw-day:disabled{cursor:default}
 .fw-day.is-today::after{content:"";position:absolute;bottom:0;width:30px;height:3px;background:var(--ink)}
 .fw-sheet{background:var(--ground-deep);color:var(--ink);padding:var(--space-5) var(--space-4) var(--space-4);display:grid;gap:var(--space-4)}
