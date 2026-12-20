@@ -5,13 +5,15 @@ import { restProjection } from './camera';
 
 type Prj = (v: V3) => [number, number];
 const RANKS = 10;
+/** The grain's noise frequency at the stair's normal scale. */
+export const GRAIN_FREQ = 1.1;
 
 /** Worn grain, ported from the figure-ranks mockup. Render once in App. */
 export function GrainFilter() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <filter id="fw-grain" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n" />
+        <feTurbulence type="fractalNoise" baseFrequency={GRAIN_FREQ} numOctaves="2" seed="7" result="n" />
         <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 22 -14.9" result="m" />
         <feComposite in="SourceGraphic" in2="m" operator="out" />
       </filter>
