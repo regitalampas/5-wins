@@ -73,7 +73,7 @@ Rank emblems are the only badges. There is one per rank, ten in all, drawn like 
 - They appear in the status bar, the Gold pop-up and the Hall.
 - Rank names are fixed: Mortal, Initiate, Hoplite, Champion, Hero, Legend, Demigod, Titan, Ascendant, Olympian. They can't be edited.
 - Earned, an emblem is `ink`. Not yet earned, it is a `coal` silhouette.
-- A rank-up cuts the new emblem in over 1200ms and the figure takes the new rank's look, together, when the climb that earned it ends. Nothing else happens.
+- A rank-up cuts the new emblem in over 1200ms and the figure takes the new rank's look, together, when the climb that earned it ends. On a fifth win that is when the Gold push-in ends. Nothing else happens.
 - Records in the Hall are numbers (longest streak, Gold days, best month), not badges. They count wins only.
 
 ## The figure
