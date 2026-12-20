@@ -1,0 +1,307 @@
+<!--
+  Gold zoom: framing numbers (Task 2 mockup gate, 2026-12-20).
+  Tuned autonomously at Regi's request; Regi checks the screenshots on hand-off.
+  Stair area measured in the running app at 390x844 with the iPhone safe areas
+  (--safe-top 59px, --safe-bottom 34px): 390 x 518 px, svg padded 0 16px,
+  so the viewBox (360x580, xMidYMax meet) scales by 518/580 = 0.893 and
+  390 / 0.893 = 437 viewBox units show across the screen.
+  Starting values, before tuning: GOLD_ZOOM 2.6, GOLD_TREAD_Y 390, GOLD_GROW 2, GOLD_GLOW_SCALE 1, GOLD_VIEW_W 437.
+-->
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/tokens.css">
+<link rel="stylesheet" href="http://localhost:4173/5-wins/design-system/components/bundle.css">
+<style>
+  .climber, .fig { fill: var(--ink); }
+  .limb { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+  .cut { fill: none; stroke: var(--ground); stroke-linecap: round; stroke-linejoin: round; }
+  .cutf { fill: var(--ground); }
+  /* Beam pulse, as in src/ui/ported.css */
+  .fw-slab-glow, .fw-slab-core { transform-origin: 180px 0; }
+  .fw-slab-glow { animation: fw-glow 3s ease-in-out infinite; }
+  .fw-slab-core { animation: fw-core 3s ease-in-out infinite; }
+  @keyframes fw-glow { 0%, 100% { opacity: .72; transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(1.1); } }
+  @keyframes fw-core { 0%, 100% { opacity: .93; transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(1.03); } }
+  .fw-band { opacity: 0; animation: fw-band 3.2s linear infinite; }
+  @keyframes fw-band { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-560px); } }
+  @media (prefers-reduced-motion: reduce) { .fw-slab-glow, .fw-slab-core, .fw-band { animation: none; } .fw-bands { display: none; } }
+
+  .panels { display: flex; flex-wrap: wrap; gap: 24px; align-items: start; }
+  .panel h3 { margin: 0 0 2px; }
+  .panel p { margin: 0 0 8px; }
+  .stage { background: var(--ground); width: 390px; height: 518px; overflow: hidden; }
+  .stage .fw-ascent { width: 100%; height: 100%; padding: 0 16px; box-sizing: border-box; }
+  .ctl { display: grid; grid-template-columns: 110px 220px 60px; gap: 6px 10px; align-items: center; margin: 14px 0; }
+  .ctl output { font-variant-numeric: tabular-nums; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .btns button { font: inherit; padding: 6px 11px; cursor: pointer; }
+  .btns button[aria-pressed=true] { outline: 2px solid currentColor; }
+</style>
+
+<h2>Gold zoom</h2>
+<p class="subtitle">On a Gold day the stair pushes in on its top step, which becomes a plinth, and the figure grows. Stages are the Today stair area on an iPhone at 390×844 (390×518). Needs the preview server on :4173.</p>
+
+<div class="panels">
+  <div class="panel"><h3>Mortal</h3><p class="subtitle">Rank 0, full zoom</p><div class="stage" data-theme="gold" id="p0"></div></div>
+  <div class="panel"><h3>Hero</h3><p class="subtitle">Rank 4, full zoom</p><div class="stage" data-theme="gold" id="p4"></div></div>
+  <div class="panel"><h3>Olympian</h3><p class="subtitle">Rank 9, full zoom</p><div class="stage" data-theme="gold" id="p9"></div></div>
+  <div class="panel">
+    <h3>Push-in</h3><p class="subtitle">1.2s, cubic ease-in-out, after the climb to step 5</p>
+    <div class="stage" data-theme="gold" id="pl"></div>
+    <div class="btns"><button id="play">Play push-in</button><button id="slow" aria-pressed="false">Slow</button></div>
+    <div class="btns" id="ranks"></div>
+  </div>
+</div>
+
+<div class="ctl" id="ctl"></div>
+
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/lib/react-dom.production.min.js"></script>
+<script src="http://localhost:4173/5-wins/design-system/components/bundle.js"></script>
+<script>
+(function () {
+// ---- Rig, ranks and figure looks: verbatim from figure-ranks.html ----
+// ---- Regi's rig, verbatim (from climb-rig.html) ----
+const rig = (function makeRig(){
+  const STEP=150, K=[
+  {t:0,h:[-112,50],l:4,A:[-120,0,6],B:[-104,0,-6],P:[-104,46,14],Q:[-115,46,-14],k:.2,g:0},
+  {t:.34,h:[-92,44],l:30,A:[-120,0,5],B:[-72,14,-6],P:[-54,74,10],Q:[-104,56,-15],k:.2,g:0},
+  {t:.5,h:[-66,46],l:24,A:[-82,18,5],B:[-50,0,-6],P:[-74,60,14],Q:[-32,70,-11],k:.2,g:0},
+  {t:.7,h:[-42,30],l:38,A:[-34,0,8],B:[-50,0,-8],P:[-54,40,19],Q:[-52,44,-19],k:.5,g:0},
+  {t:.86,h:[-26,76],l:8,A:[-36,25,5],B:[-46,30,-7],P:[-5,142,13],Q:[-3,137,-13],k:.2,g:0},
+  {t:1,h:[-24,90],l:14,A:[-20,42,6],B:[-34,41,-5],P:[4,151,16],Q:[4,151,-16],k:.3,g:1},
+  {t:1.22,h:[-27,86],l:26,A:[-6,56,11],B:[-6,43,-9],P:[4,151,16],Q:[4,151,-16],k:.8,g:1},
+  {t:1.52,h:[-22,114],l:12,A:[-6,84,13],B:[-6,67,-9],P:[4,151,16],Q:[4,151,-16],k:.8,g:1},
+  {t:1.8,h:[-6,159],l:25,A:[-12,110,7],B:[-16,108,-6],P:[10,151,15],Q:[10,151,-15],k:.2,g:1},
+  {t:2.06,h:[2,166],l:45,A:[30,150,17],B:[-14,122,-7],P:[12,151,11],Q:[12,151,-15],k:.8,g:1},
+  {t:2.32,h:[20,183],l:34,A:[30,150,10],B:[12,160,-6],P:[46,184,14],Q:[12,184,-16],k:.3,g:0},
+  {t:2.66,h:[38,200],l:4,A:[30,150,6],B:[46,150,-6],P:[46,196,14],Q:[35,196,-14],k:.2,g:0}];
+  const T=2.8, flat=k=>[...k.h,k.l,...k.A,...k.B,...k.P,...k.Q,k.k,k.g], F=K.map(flat), N=K.length;
+  const D=F.map((f,i)=>f.map((v,j)=>{if(!i||i==N-1)return 0;const a=(v-F[i-1][j])/(K[i].t-K[i-1].t),b=(F[i+1][j]-v)/(K[i+1].t-K[i].t);return a*b<=0?0:2*a*b/(a+b)}));
+  const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b,s=1)=>a.map((v,i)=>v+b[i]*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.sqrt(dot(a,a));
+  function limb(a,b,L,pole){let d=sub(b,a),n=len(d)||1e-6;const u=d.map(v=>v/n);n=Math.min(n,2*L-.05);
+    let p=add(pole,u,-dot(pole,u));const m=len(p)||1;p=p.map(v=>v/m);
+    return [a,add(add(a,u,n/2),p,Math.sqrt(L*L-n*n/4)),add(a,u,n)]}
+  function pose(t){
+    t=Math.max(0,Math.min(K[N-1].t,t));let i=0;while(i<N-2&&t>K[i+1].t)i++;
+    const H=K[i+1].t-K[i].t,s=(t-K[i].t)/H,s2=s*s,s3=s2*s;
+    const v=F[i].map((a,j)=>(2*s3-3*s2+1)*a+(s3-2*s2+s)*H*D[i][j]+(3*s2-2*s3)*F[i+1][j]+(s3-s2)*H*D[i+1][j]);
+    const r=v[2]*Math.PI/180,u=[Math.sin(r),Math.cos(r),0],back=[-u[1],u[0],0];
+    let hip=[v[0],v[1],0],sh=add(hip,u,32);const P=v.slice(9,12),Q=v.slice(12,15),k=v[15];
+    for(const[h,z]of[[P,8],[Q,-8]]){const d=sub(h,add(sh,[0,0,z])),e=len(d)-39.8;if(e>0&&v[16]>.5){const m=d.map((q,j)=>j<2?q*e/len(d):0);hip=add(hip,m);sh=add(sh,m)}}
+    const z=(p,q)=>add(p,[0,0,q]),q=r*.55;
+    return {hip,sh,u,back,head:add(sh,[Math.sin(q)*17,Math.cos(q)*17,0]),
+      legR:limb(z(hip,4),v.slice(3,6),26,[1,.5,k]),legL:limb(z(hip,-4),v.slice(6,9),26,[1,.5,-k]),
+      armR:limb(z(sh,8),P,20,[-1,-.4,.7]),armL:limb(z(sh,-8),Q,20,[-1,-.4,-.7])}}
+  return {T,pose}})();
+
+// ---- Camera onto the Ascent (from climb-rig.html) ----
+const HT=[86,65,50,38,29], TD=[20,15,11,9,7];
+const top=[], bot=[]; { let y=520; for (let i=0;i<5;i++){ bot.push(y); top.push(y-HT[i]); y=y-HT[i]-TD[i]; } var BACK=y; }
+const pl=i=>i<0?.61:i>4?HT[4]/150*.757:HT[i]/150;
+const toScreen=i=>([x,y,z])=>{const lo=x<=0,s0=pl(lo?i-1:i),s1=pl(lo?i:i+1),f=lo?-x/150:1-x/150,s=s1*(s0/s1)**f,
+  yf=lo?(i?top[i-1]:574):top[i],yb=lo?bot[i]:i<4?bot[i+1]:BACK;
+  return[180+z*s,yb+(yf-yb)*(s-s1)/(s0-s1)-(lo?y:y-150)*s-4.2*s]};
+
+// ---- Ranks, after Regi's sheet ----
+const NAMES=['Mortal','Initiate','Hoplite','Champion','Hero','Legend','Demigod','Titan','Ascendant','Olympian'];
+// Cloak outlines: right half as [b, a] (b = rig units sideways, a = 0 at the shoulders .. 1 at the hem), mirrored.
+const R={
+  mortal:[[0,-.03],[9,-.04],[15,.05],[17,.35],[19,1],[0,1.02]],
+  init:[[0,-.03],[9,-.04],[16,.05],[18,.4],[20,1],[0,1.02]],
+  hop:[[0,-.03],[10,-.04],[17,.06],[19,.4],[21,1],[0,1.02]],
+  hero:[[0,-.03],[10,-.05],[17,.03],[20,.2],[31,1],[17,.9],[5,.66],[0,.64]],
+  legend:[[0,-.03],[11,-.05],[21,.06],[23,.3],[31,1],[19,.95],[5,.72],[0,.7]],
+  demi:[[0,-.03],[11,-.05],[22,.06],[26,.3],[35,.88],[28,.8],[30,1],[20,.86],[17,1],[10,.82],[6,.95],[0,.78]],
+  titan:[[0,-.03],[12,-.06],[24,.04],[30,.25],[37,.72],[30,.68],[33,.92],[24,.82],[24,1],[14,.86],[10,1.02],[4,.88],[0,1.04]],
+  asc:[[0,-.03],[12,-.06],[22,0],[28,.12],[30,.4],[34,1],[24,.97],[20,.72],[13,1],[5,.86],[0,1.04]],
+  oly:[[0,-.03],[13,-.06],[24,0],[30,.15],[34,.4],[48,.9],[57,1],[40,.96],[30,.88],[22,1],[12,.9],[5,1.02],[0,.94]]};
+const yoke=[[-15,.06],[0,.33],[15,.06]];
+const strap=[[[16,.08],[-18,.8]],[[18,.15],[-16,.87]]];
+const shoulderArc=[[-22,.13],[0,.21],[22,.13]];
+const collar=[[-18,.12],[-14,.18],[-10,.11],[-6,.18],[-2,.11],[2,.18],[6,.11],[10,.18],[14,.11],[18,.17]];
+const mir=L=>L.map(([b,a])=>[-b,a]);
+const feathers=(list)=>list.flatMap(l=>[l,mir(l)]);
+const RANKS=[
+  {len:48,out:R.mortal},
+  {len:52,out:R.init,cuts:[yoke],gem:[0,.3,4]},
+  {len:54,out:R.hop,cuts:strap,gem:[9,.2,3.5]},
+  {len:54,out:R.hop,cuts:strap,gem:[9,.2,3.5],spear:1},
+  {len:64,out:R.hero,cuts:[collar],gem:[0,.24,5],spear:1},
+  {len:72,out:R.legend,cuts:[shoulderArc,...strap],crown:1},
+  {len:74,out:R.demi,cuts:[shoulderArc,...feathers([[[7,.25],[10,.78]],[[15,.22],[20,.8]],[[21,.2],[28,.78]]])],gem:[0,.15,4],crown:1},
+  {len:76,out:R.titan,cuts:[shoulderArc,...feathers([[[7,.22],[9,.82]],[[15,.2],[20,.8]],[[22,.18],[30,.66]]])],gem:[0,.16,5],halo:1},
+  {len:78,out:R.asc,cuts:feathers([[[9,.22],[11,.9]],[[18,.2],[24,.92]]]),gem:[0,.17,6],paul:1,halo:2},
+  {len:80,out:R.oly,cuts:feathers([[[7,.2],[10,.9]],[[15,.2],[26,.86]],[[22,.24],[40,.86]]]),gem:[0,.17,6],paul:1,halo:3}];
+
+const chev=(a,b,n,dep)=>Array.from({length:2*n+1},(_,i)=>[-b+i*b/n,a+(i%2?dep:0)]);
+const fold=(b0,a0,b1,a1)=>[[b0,a0],[b1,a1]];
+const TEX=[
+  [[[-9,.05],[0,.1],[9,.05]],fold(-6,.3,-8,.92),fold(7,.42,9,.9),fold(1,.6,2,.96)],
+  [fold(-8,.45,-10,.94),fold(8,.45,10,.94),fold(0,.55,1,.96),[[-17,.6],[-15,.66]],[[17,.7],[15,.76]]],
+  [fold(-10,.2,-12,.6),fold(10,.5,12,.95),fold(-3,.86,-4,.97),[[-19,.92],[-14,.99]]],
+  [fold(-10,.2,-12,.6),fold(10,.5,12,.95),fold(-3,.86,-4,.97),[[-19,.92],[-14,.99]]],
+  [chev(.25,17,5,.05),fold(18,.3,27,.94),fold(-18,.3,-27,.94),fold(4,.7,14,.86),fold(-4,.7,-14,.86),fold(10,.3,13,.6),fold(-10,.3,-13,.6)],
+  [[[-23,.26],[0,.34],[23,.26]],fold(20,.36,28,.95),fold(-20,.36,-28,.95),fold(5,.74,17,.92),fold(-5,.74,-17,.92),fold(10,.4,13,.7),fold(-10,.4,-13,.7)],
+  [chev(.42,26,4,.1),[[-23,.2],[0,.27],[23,.2]]],
+  [chev(.3,28,4,.1),chev(.56,33,5,.1),fold(30,.3,35,.68),fold(-30,.3,-35,.68)],
+  [chev(.45,30,4,.09),fold(26,.15,32,.97),fold(-26,.15,-32,.97),fold(4,.3,5,.84),fold(-4,.3,-5,.84),[[-10,.02],[0,.06],[10,.02]]],
+  [chev(.3,30,4,.09),chev(.52,42,6,.09),fold(30,.2,46,.88),fold(-30,.2,-46,.88),fold(4,.3,5,.88),fold(-4,.3,-5,.88),[[-12,.02],[0,.07],[12,.02]]]];
+const PAULTEX=[[[10,.03],[22,.1]],[[6,-.03],[16,-.01]]];
+
+// ---- Drawing ----
+const add=(a,b,s=1)=>a.map((v,i)=>v+b[i]*s), lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const f2=v=>v.toFixed(2), P2=a=>a.map(p=>p.map(f2).join(',')).join(' ');
+const norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+function star(cx,cy,r){ const q=.2*r, s=.72*r;
+  return `<polygon points="${P2([[cx,cy-r],[cx+q,cy-q],[cx+s,cy],[cx+q,cy+q],[cx,cy+r],[cx-q,cy+q],[cx-s,cy],[cx-q,cy-q]])}"/>`; }
+function crown(x,y,w){ const b=y-7.5*w;
+  return `<polygon points="${P2([[x-7*w,b+3*w],[x-7.5*w,b-4*w],[x-4*w,b-1*w],[x-2.5*w,b-8*w],[x,b-4*w],[x,b-4*w],[x,b-14*w],[x,b-4*w],[x+2.5*w,b-8*w],[x+4*w,b-1*w],[x+7.5*w,b-4*w],[x+7*w,b+3*w]])}" stroke="var(--ink)" stroke-width="${1.2*w}" stroke-linejoin="round"/>`
+       + `<polygon points="${P2([[x-1.6*w,b-4*w],[x,b-15*w],[x+1.6*w,b-4*w]])}"/>`; }
+function figure(p, prj, w, rk, o) {
+  o=o||{};
+  const K=RANKS[rk], cw=Math.max(1.3*w,.9);
+  const z=(q,d)=>add(q,[0,0,d]);
+  const ln=(a,q)=>`<polyline class="limb" points="${P2(a.map(prj))}" stroke-width="${q*w}"/>`;
+  // cloak frame: hangs from the shoulders, halfway between the body's line and straight down
+  const top=add(p.sh,p.u,1), dir=norm(lerp(p.u.map(v=>-v),[0,-1,0],.55)), hemC=add(top,dir,K.len);
+  const CP=([b,a])=>prj(add(add(lerp(top,hemC,a),[0,0,b]),p.back,5));
+  const cut=pts=>`<polyline class="cut" points="${P2(pts.map(CP))}" stroke-width="${f2(cw)}"/>`;
+  let s=ln(p.legL,7)+ln(p.legR,7)+ln(p.armL,6)+ln(p.armR,6);
+  const out=[...K.out,...mir(K.out).reverse()];
+  s+=`<polygon points="${P2(out.map(CP))}" stroke="var(--ink)" stroke-width="${2*w}" stroke-linejoin="round"/>`;
+  (K.cuts||[]).forEach(c=>s+=cut(c));
+  if(o.tex) TEX[rk].forEach(c=>s+=cut(c));
+  if(K.gem){ const [b,a,r]=K.gem, d=[[b,a-r/K.len*1.4],[b+r,a],[b,a+r/K.len*1.4],[b-r,a]];
+    s+=`<polygon class="cut" points="${P2(d.map(CP))}" stroke-width="${f2(cw)}"/>`;
+    const c=CP([b,a]); s+=`<circle class="cutf" cx="${f2(c[0])}" cy="${f2(c[1])}" r="${f2(Math.max(.8*w,.6))}"/>`; }
+  if(K.paul) for(const sg of [1,-1]){ const pts=[[3,-.07],[18,-.05],[31,.1],[22,.13],[13,.08],[5,.04]].map(([b,a])=>[b*sg,a]);
+    s+=`<polygon points="${P2(pts.map(CP))}" stroke="var(--ink)" stroke-width="${1.5*w}" stroke-linejoin="round"/>`;
+    s+=cut([[8*sg,.0],[24*sg,.08]]); if(o.tex) PAULTEX.forEach(c=>s+=cut(c.map(([b,a])=>[b*sg,a]))); }
+  if(K.spear){ const a=prj(add(add(add(p.hip,[0,0,-17]),p.u,-14),p.back,11)), b=prj(add(add(add(p.sh,[0,0,17]),p.u,30),p.back,11));
+    const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, px=-uy, py=ux;
+    s+=`<line class="limb" x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke-width="${2.6*w}"/>`;
+    s+=`<polygon points="${P2([[b[0]+px*3*w,b[1]+py*3*w],[b[0]+ux*13*w,b[1]+uy*13*w],[b[0]-px*3*w,b[1]-py*3*w],[b[0]-ux*3*w,b[1]-uy*3*w]])}"/>`; }
+  const h=prj(p.head), x=h[0], y=h[1];
+  const ring=(r,sw)=>`<circle cx="${f2(x)}" cy="${f2(y-2*w)}" r="${f2(r*w)}" fill="none" stroke="var(--ink)" stroke-width="${f2(sw*w)}"/>`;
+  if(K.halo===1){ s+=ring(15,1.6)+star(x-15*w,y-2*w,4.5*w)+star(x+15*w,y-2*w,4.5*w)+star(x,y-20*w,8*w); }
+  if(K.halo===2){ s+=ring(16,1.8); for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]) s+=star(x+dx*11.3*w,y-2*w+dy*11.3*w,4*w);
+    s+=star(x-16*w,y-2*w,5*w)+star(x+16*w,y-2*w,5*w)+star(x,y-34*w,11*w); }
+  if(K.halo===3){ s+=ring(16,1.6)+ring(22,1.6); for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]) s+=star(x+dx*15.6*w,y-2*w+dy*15.6*w,5.5*w);
+    s+=star(x-22*w,y-2*w,6*w)+star(x+22*w,y-2*w,6*w)+star(x,y-40*w,13*w)+crown(x,y-4*w,w*.8); }
+  s+=`<ellipse cx="${f2(x)}" cy="${f2(y)}" rx="${f2(8*w)}" ry="${f2(9.5*w)}"/>`;
+  if(K.crown) s+=crown(x,y,w);
+  return s;
+}
+
+
+// ---- The stair, from src/ui/stair.ts ----
+const CX=180, SW=[344,262,200,153,117], SH=[86,65,50,38,29], ST=[20,15,11,9,7], BASE=520;
+const STEPS=[]; { let y=BASE; for(let i=0;i<5;i++){ const t=y-SH[i], back=t-ST[i]; STEPS.push({y:t,w:SW[i],h:SH[i],t:ST[i],back,nw:i<4?SW[i+1]:98}); y=back; } var TOPY=y; }
+const LIGHT=[3,9,20,36,58,98];
+const STARS=[[.06,.3,1],[.13,.72,1.6],[.21,.2,.9],[.29,.55,1],[.36,.84,.8],[.44,.28,2.4],[.52,.66,.9],[.6,.16,1.1],[.68,.48,.8],[.75,.8,1.5],[.83,.32,1],[.9,.62,2],[.95,.18,.8]];
+function starsOn(s,k){ const out=[];
+  STARS.forEach((a,i)=>{ if((i+k)%(k>2?3:2)===1&&k>0) return;
+    const u=(a[0]+k*.37)%1, x=CX-s.w/2+6+u*(s.w-12), yy=s.y+4+((a[1]+k*.23)%1)*(s.h-8), r=a[2]*(1-k*.12);
+    if(r>1.4) out.push(`<path class="fw-star" d="M${x} ${yy-r*2}L${x+r*.45} ${yy-r*.45}L${x+r*2} ${yy}L${x+r*.45} ${yy+r*.45}L${x} ${yy+r*2}L${x-r*.45} ${yy+r*.45}L${x-r*2} ${yy}L${x-r*.45} ${yy-r*.45}Z"/>`);
+    else out.push(`<circle class="fw-star" cx="${x}" cy="${yy}" r="${r*.8}"/>`); });
+  return out.join(''); }
+
+// ---- Gold view ----
+// Framing numbers; the sliders below change them live.
+const V={ zoom:2.6, treadY:390, grow:2, glow:1 };
+const PUSH_MS=1200, Y5=STEPS[4].y, H5=STEPS[4].h;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function goldFrame(k){
+  const zoom=1+(V.zoom-1)*k, ty=Y5+(V.treadY-Y5)*k, full=(580-V.treadY)/V.zoom;
+  return { zoom, ty, grow:1+(V.grow-1)*k, lower:1-k, faceH:H5+(full-H5)*k, glow:1+(V.glow-1)*k,
+    transform:`translate(${CX} ${f2(ty)}) scale(${zoom.toFixed(4)}) translate(${-CX} ${-Y5})` }; }
+
+const ORDER=['mental','physical','heart','spiritual','financial'];
+const restP=rig.pose(rig.T), prj5=toScreen(4);
+function stair(id,k,rk){
+  const F=goldFrame(k), gid='gz'+id;
+  // the figure, at rest on step 5, grown about its lower foot
+  const fa=prj5(restP.legR[2]), fb=prj5(restP.legL[2]), foot=fa[1]>=fb[1]?fa:fb;
+  const prj=v=>{ const q=prj5(v); return [foot[0]+(q[0]-foot[0])*F.grow, foot[1]+(q[1]-foot[1])*F.grow]; };
+  const a=prj([restP.hip[0],0,0]), b=prj([restP.hip[0],0,10]), w=(b[0]-a[0])/10;
+  let steps='';
+  STEPS.forEach((s0,i)=>{
+    const s=i===4?{...s0,h:F.faceH}:s0, l=CX-s.w/2, r=CX+s.w/2, bl=CX-s.nw/2, br=CX+s.nw/2;
+    const tread=`M${l} ${s.y}L${bl} ${s.back}H${br}L${r} ${s.y}Z`;
+    steps+=`<g class="fw-step is-lit" style="--w:var(--win-${ORDER[i]})${i<4?`;opacity:${F.lower.toFixed(3)}`:''}">
+      <path class="fw-tread" d="${tread}"/><rect class="fw-riser" x="${l}" y="${s.y}" width="${s.w}" height="${s.h}"/>
+      <rect class="fw-rise" x="${l}" y="${s.y}" width="${s.w}" height="${s.h}"/>
+      <rect class="fw-shade" x="${l}" y="${s.y}" width="${s.w}" height="${s.h}" fill="url(#${gid}s)"/>
+      <g class="fw-stars">${starsOn(s,i)}</g><path class="fw-tread-lit" d="${tread}"/><path class="fw-tread-sheen" d="${tread}"/></g>`; });
+  return `<svg class="fw-ascent is-gold" viewBox="0 0 360 580" preserveAspectRatio="xMidYMax meet" role="img" aria-label="5 of 5 wins">
+  <defs>
+    <linearGradient id="${gid}s" x1="0" y1="0" x2="0" y2="1"><stop class="fw-stop-a" offset="0"/><stop class="fw-stop-b" offset="1"/></linearGradient>
+    <linearGradient id="${gid}h" x1="0" y1="0" x2="1" y2="0"><stop class="fw-halo-0" offset="0"/><stop class="fw-halo-1" offset=".5"/><stop class="fw-halo-0" offset="1"/></linearGradient>
+    <linearGradient id="${gid}v" gradientUnits="userSpaceOnUse" x1="0" y1="${TOPY-150}" x2="0" y2="${TOPY}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${gid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="${gid}m" maskUnits="userSpaceOnUse" x="${CX-150}" y="-3000" width="300" height="${TOPY+3000}"><rect x="${CX-150}" y="-3000" width="300" height="${TOPY+3000}" fill="url(#${gid}v)"/></mask>
+    <filter id="${gid}g" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="${(1.1*F.zoom).toFixed(3)}" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 22 -14.9" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="out"/></filter>
+  </defs>
+  <g class="gz" transform="${F.transform}">
+    <g class="fw-slab" style="transform:scaleX(${LIGHT[5]/98})">
+      <g class="gz-glow" transform="translate(${CX} 0) scale(${F.glow.toFixed(4)} 1) translate(${-CX} 0)">
+        <rect class="fw-slab-glow" x="${CX-150}" y="-3000" width="300" height="${TOPY+3000}" fill="url(#${gid}h)" mask="url(#${gid}m)"/></g>
+      <rect class="fw-slab-core" x="${CX-49}" y="-3000" width="98" height="${TOPY+3000}"/>
+      <g class="fw-bands" aria-hidden="true">${['0s','-1.067s','-2.133s'].map(d=>`<rect class="fw-band" x="${CX-49}" y="${TOPY-75}" width="98" height="150" fill="url(#${gid}b)" style="animation-delay:${d}"/>`).join('')}</g>
+    </g>
+    ${steps}
+    <g class="climber"><g filter="url(#${gid}g)">${figure(restP,prj,w,rk,{tex:1})}</g></g>
+  </g></svg>`;
+}
+
+// Stills redraw on a slider change; the beam's CSS animation restarts then, which is fine.
+const stills=[[0,'p0'],[4,'p4'],[9,'p9']];
+function drawStills(){ stills.forEach(([rk,id])=>document.getElementById(id).innerHTML=stair(id,1,rk)); }
+
+// Push-in: the beam and bands are built once and only the zoom group's attributes move,
+// so the breath and the rising bands run on through the push.
+let liveRank=9, k=0, from=null, speed=1;
+const live=document.getElementById('pl');
+function drawLive(){ live.innerHTML=stair('pl',ease(k),liveRank); }
+function updateLive(){
+  const svg=live.querySelector('svg'); if(!svg) return drawLive();
+  const fresh=new DOMParser().parseFromString(stair('pl',ease(k),liveRank),'image/svg+xml').documentElement;
+  const g=svg.querySelector('.gz'), ng=fresh.querySelector('.gz');
+  g.setAttribute('transform',ng.getAttribute('transform'));
+  g.querySelector('.gz-glow').setAttribute('transform',ng.querySelector('.gz-glow').getAttribute('transform'));
+  svg.querySelector('filter feTurbulence').setAttribute('baseFrequency',fresh.querySelector('filter feTurbulence').getAttribute('baseFrequency'));
+  const old=[...g.querySelectorAll(':scope > .fw-step')], nu=[...ng.querySelectorAll(':scope > .fw-step')];
+  old.forEach((o,i)=>{ o.setAttribute('style',nu[i].getAttribute('style')); if(i===4) o.innerHTML=nu[i].innerHTML; });
+  g.querySelector('.climber').innerHTML=ng.querySelector('.climber').innerHTML;
+}
+function tick(now){ if(from!==null){ k=Math.min(1,(now-from)/(PUSH_MS/speed)); updateLive(); if(k>=1) from=null; }
+  requestAnimationFrame(tick); }
+requestAnimationFrame(tick);
+document.getElementById('play').onclick=()=>{ k=0; updateLive(); from=performance.now()+400; };
+document.getElementById('slow').onclick=e=>{ speed=speed===1?.25:1; e.target.setAttribute('aria-pressed',speed!==1); };
+const NM=['Mortal','Initiate','Hoplite','Champion','Hero','Legend','Demigod','Titan','Ascendant','Olympian'];
+function rankBtns(){ const el=document.getElementById('ranks'); el.innerHTML='';
+  [0,4,9].forEach(r=>{ const b=document.createElement('button'); b.textContent=NM[r]; b.setAttribute('aria-pressed',r===liveRank);
+    b.onclick=()=>{ liveRank=r; rankBtns(); drawLive(); }; el.appendChild(b); }); }
+rankBtns();
+
+// ---- Sliders ----
+const ctl=document.getElementById('ctl');
+[['zoom','Zoom',2,4,.05],['treadY','Tread y',330,450,1],['grow','Grow',1,3,.05],['glow','Glow scale',.2,1,.02]].forEach(([key,label,min,max,step])=>{
+  const l=document.createElement('label'); l.textContent=label; l.htmlFor='s-'+key;
+  const s=document.createElement('input'); s.type='range'; s.id='s-'+key; s.min=min; s.max=max; s.step=step; s.value=V[key];
+  const o=document.createElement('output'); o.textContent=V[key];
+  s.oninput=()=>{ V[key]=+s.value; o.textContent=s.value; drawStills(); updateLive(); };
+  ctl.append(l,s,o); });
+const kl=document.createElement('label'); kl.textContent='Progress'; kl.htmlFor='s-k';
+const ps=document.createElement('input'); ps.type='range'; ps.id='s-k'; ps.min=0; ps.max=1; ps.step=.01; ps.value=0;
+const po=document.createElement('output'); po.textContent='0';
+ps.oninput=()=>{ from=null; k=+ps.value; po.textContent=ps.value; updateLive(); };
+ctl.append(kl,ps,po);
+
+drawStills(); drawLive();
+window.gz={ V, setProgress:p=>{ from=null; k=p; updateLive(); }, redraw:()=>{ drawStills(); updateLive(); } };
+})();
+</script>
