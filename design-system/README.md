@@ -34,7 +34,7 @@ Set the theme from the win count on the screen's root element. Never offer it as
 
 ## Light and stars
 
-Two things glow: the slab behind the stair, and a lit step, which fades from its win color at the tread down into `coal`. Everything else is flat fill. No shadows, blurs, glass or gradient buttons.
+Two things glow: the slab behind the stair, and a lit step, which fades from its win color at the tread down into `coal`. Everything else is flat fill. No shadows, blurs, glass or gradient buttons. The one addition is the flying XP gain, which may carry a flat 2px outline in `ground` so it stays legible over the stair. It is an outline, not a shadow or blur.
 
 The beam breathes: every 3s it brightens and widens slightly, and soft bands of paler light rise up it. This is the one motion that never stops. Reduce Motion turns it off.
 
@@ -47,7 +47,7 @@ One typeface, Commissioner, drawn by the Greek designer Kostas Bartsokas. It has
 - `title` and `heading` use Commissioner Flare, with that axis at full.
 - `body`, `label` and `small` use Commissioner, with it at zero.
 - Sentence case everywhere. No all caps, no letterspaced labels above headings, no monospace.
-- Left-align text. Two things center: numbers under pillars, and tab names in their tab.
+- Left-align text. Three things center: numbers under pillars, day numbers under day marks in Month, and tab names in their tab.
 
 ## Layout
 
@@ -78,7 +78,7 @@ Rank emblems are the only badges. There is one per rank, ten in all, drawn like 
 
 ## The figure
 
-One small robed figure seen from behind. Its body is never larger than a fifth of the stair; at high ranks its cloak and halo may grow past that. No face and no name. It is you, so it only climbs when you log something.
+One small robed figure seen from behind. Its body is never larger than a fifth of the stair; at high ranks its cloak and halo may grow past that. In the Gold view the figure is drawn about 2× its step-5 size and this rule is lifted. No face and no name. It is you, so it only climbs when you log something.
 
 Its look grows with your rank, from a plain cape at Mortal to armour, a spear, crowns and halos up to Olympian. Every look is `ink` with details cut through to the ground, never a win color or gold. The figure alone carries a worn grain; the stair, slabs and ground stay flat. A halo may overlap the beam on the centre axis. Each look appears in the Hall, but you only see them: the figure always wears the current rank's look.
 
@@ -89,7 +89,9 @@ Motion answers a tap and then stops.
 - The slab and step fill from the bottom in 480ms.
 - The figure climbs to the next step in 2.8s, a full climb (drive, leap, catch, pull-up, rise), while the light widens over 900ms. The step lights at the tap; logging never waits for the figure.
 - After a win, a "+10" lifts off the slab and flies into the XP bar, and the XP number counts up. The fifth win shows one number, the win plus the Gold bonus.
-- The turn to gold takes 1200ms. When the figure reaches the top, one pop-up opens, once a day: the Gold streak count, this week's day marks, and how far the next rank is. It is a centred `ground-deep` panel over a light scrim, with no praise words, and it closes with "Close". It is the only pop-up: no confetti or badges.
+- On a Gold day the stair pushes in on the top step over 1.2s, once the figure has climbed to step 5, and stays in for the day. Steps 1–4 fade out and the top step's front face runs down to the bottom, so it stands as a plinth. A tap still logs at once during the push-in.
+- Queued climbs play in about 1s each. The first climb stays 2.8s.
+- The turn to gold takes 1200ms. When the figure reaches the top, one pop-up opens, once a day: the Gold streak count, this week's day marks, and how far the next rank is. It is a centred `ground-deep` panel over a light scrim, with no praise words, and it closes with "Close". If today's wins reached a new rank, it also carries one rank line under the divider. On a fifth-win rank-up it waits for the 1200ms emblem cut, which starts after the push-in. It is the only pop-up: no confetti or badges.
 - With Reduce Motion on, everything lands in its final place at once.
 
 ## Words

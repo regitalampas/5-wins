@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, type Entry } from '../src/domain/types';
 import {
@@ -164,5 +165,13 @@ describe('Gold pop-up marker', () => {
     const text = await exportJson();
     expect(text).not.toContain('goldShown');
     expect(Object.keys(JSON.parse(text).log)).toEqual(['2026-12-19']);
+  });
+
+  it('a backup from before the Gold moment imports and loads', async () => {
+    const text = readFileSync('docs/review/seed-veteran.json', 'utf8');
+    const days = Object.keys(JSON.parse(text).log).length;
+    expect(await importJson(text)).toEqual({ ok: true });
+    const state = await loadState();
+    expect(Object.keys(state.log).length).toBe(days);
   });
 });
