@@ -177,6 +177,9 @@ html, body {
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
+  /* A flat 2px outline in ground (4px stroke, painted behind the fill) keeps it legible over the stair. */
+  -webkit-text-stroke: 4px var(--ground);
+  paint-order: stroke fill;
 }
 
 /* Month nav: arrow and month name. */
