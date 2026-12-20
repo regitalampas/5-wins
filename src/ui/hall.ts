@@ -25,17 +25,18 @@ export function rankCaption(args: {
   reached: DayKey | null;
   /** daysToRank for this rank in the current cycle. */
   days: number | null;
+  today: DayKey;
 }): string | null {
-  const { level, rank, reached, days } = args;
+  const { level, rank, reached, days, today } = args;
   if (rank === level.rank) return `Now, ${rankLabel(level)}`;
   if (isEarned(level, rank)) {
     if (!reached) return null;
-    return rank === 0 && level.prestige === 0 ? `Day one, ${shortDay(reached)}` : `Reached ${shortDay(reached)}`;
+    return rank === 0 && level.prestige === 0 ? `Day one, ${shortDay(reached, today)}` : `Reached ${shortDay(reached, today)}`;
   }
   return days ? `${estimateText(days)} at your pace` : null;
 }
 
-/** '2026-03' -> 'Mar'; null -> 'None'. */
-export function monthShort(month: string | null): string {
-  return month ? shortDay(`${month}-01`).split(' ')[1] : 'None';
+/** '2026-03' -> 'Mar'; another year -> 'Nov 2025'; null -> 'None'. */
+export function monthShort(month: string | null, today: DayKey): string {
+  return month ? shortDay(`${month}-01`, today).split(' ').slice(1).join(' ') : 'None';
 }

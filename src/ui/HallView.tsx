@@ -44,6 +44,7 @@ export function HallView({ log, today }: HallViewProps) {
     rank: sel,
     reached: dates[sel],
     days: selEarned ? null : daysToRank(log, today, { rank: sel, prestige: level.prestige }),
+    today,
   });
 
   return (
@@ -105,7 +106,7 @@ export function HallView({ log, today }: HallViewProps) {
         <div className="hall-records">
           <div><span className="hall-n">{rec.longestStreak}</span><span className="small">Longest streak</span></div>
           <div><span className="hall-n">{rec.goldDays}</span><span className="small">Gold days</span></div>
-          <div><span className="hall-n">{monthShort(rec.bestMonth)}</span><span className="small">Best month</span></div>
+          <div><span className="hall-n">{monthShort(rec.bestMonth, today)}</span><span className="small">Best month</span></div>
         </div>
       </section>
     </div>

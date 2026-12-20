@@ -164,4 +164,7 @@ test('records', () => {
 test('shortDay', () => {
   expect(shortDay('2026-01-14')).toBe('14 Jan');
   expect(shortDay('2026-12-01')).toBe('1 Dec');
+  expect(shortDay('2025-11-19', '2026-12-20')).toBe('19 Nov 2025');
+  expect(shortDay('2026-11-19', '2026-12-20')).toBe('19 Nov');
+  expect(shortDay('2026-11-19')).toBe('19 Nov');
 });
