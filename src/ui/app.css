@@ -253,12 +253,12 @@ button.tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px;
   padding: var(--space-5) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
 }
 /* Pillars take the height the screen leaves them, so the Month tab never scrolls on a phone.
-   682px is the fixed height of everything else on the Month tab, notch and home bar aside. */
+   703px is the fixed height (day numbers included, a five-row month) of everything else on the Month tab, notch and home bar aside. */
 .history-month {
   display: grid;
   gap: var(--space-4);
   align-content: start;
-  --ph: clamp(72px, calc(100dvh - 682px - var(--safe-top) - var(--safe-bottom)), 180px);
+  --ph: clamp(40px, calc(100dvh - 703px - var(--safe-top) - var(--safe-bottom)), 180px);
 }
 
 .month-nav { display: flex; justify-content: space-between; align-items: center; }

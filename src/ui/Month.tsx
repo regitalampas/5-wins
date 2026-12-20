@@ -23,6 +23,7 @@ export function Month(p: MonthProps & { year: string; before: number }) {
         onClick={() => p.onDay?.(d)}
       >
         <FW.DayMark order={o ?? []} future={fut || d <= p.before} />
+        <span className="small fw-daynum" aria-hidden="true">{d}</span>
       </button>,
     );
   }
