@@ -60,3 +60,9 @@ export function shownClimbEnd(s: Shown, step: number): Shown {
   if (s.holdUntilStep === null || step < s.holdUntilStep) return { ...s, climbed };
   return { ...s, climbed, level: s.target, full: false, holdUntilStep: null };
 }
+
+/** This climb end releases a held level-up into a new rank or prestige (not a division alone). */
+export function releasesRankUp(s: Shown, step: number): boolean {
+  if (s.holdUntilStep === null || step < s.holdUntilStep) return false;
+  return s.target.rank !== s.level.rank || s.target.prestige !== s.level.prestige;
+}

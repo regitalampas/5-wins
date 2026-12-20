@@ -52,26 +52,36 @@ export type PopupEvent =
   /** A tap logging a win; `countBefore` is today's win count before it. */
   | { type: 'log'; editing: boolean; fresh: boolean; countBefore: number }
   | { type: 'undo' }
-  /** `due` is shouldOpenPopup(...) at that moment. */
-  | { type: 'climbEnd'; step: number; due: boolean }
+  /**
+   * `due` is shouldOpenPopup(...) at that moment; `rankUp` is true when this climb end
+   * releases a new rank or prestige (releasesRankUp).
+   */
+  | { type: 'climbEnd'; step: number; due: boolean; rankUp: boolean }
   /** Today shows (again); no climb is pending at mount. */
   | { type: 'mount'; due: boolean };
+
+/** How long the pop-up waits after a rank-up release: the status bar's emblem cut. */
+export const POPUP_RANK_WAIT_MS = 1200;
 
 /**
  * The pending pop-up on Today: the fifth win of today sets it, undo clears it, and the
  * climb to step 5 opens it if still due. A mount opens it at once if due, which covers
- * leaving mid-climb and a reload.
+ * leaving mid-climb and a reload. When that climb end releases a new rank or prestige,
+ * the pop-up opens `wait` ms later, so the new look shows on the stair first.
  */
-export function popupStep(pending: boolean, ev: PopupEvent): { pending: boolean; open: boolean } {
+export function popupStep(
+  pending: boolean,
+  ev: PopupEvent,
+): { pending: boolean; open: boolean; wait: number } {
   switch (ev.type) {
     case 'log':
-      return { pending: pending || (!ev.editing && ev.fresh && ev.countBefore === 4), open: false };
+      return { pending: pending || (!ev.editing && ev.fresh && ev.countBefore === 4), open: false, wait: 0 };
     case 'undo':
-      return { pending: false, open: false };
+      return { pending: false, open: false, wait: 0 };
     case 'climbEnd':
-      if (ev.step !== 5 || !pending) return { pending, open: false };
-      return { pending: false, open: ev.due };
+      if (ev.step !== 5 || !pending) return { pending, open: false, wait: 0 };
+      return { pending: false, open: ev.due, wait: ev.due && ev.rankUp ? POPUP_RANK_WAIT_MS : 0 };
     case 'mount':
-      return { pending: false, open: ev.due };
+      return { pending: false, open: ev.due, wait: 0 };
   }
 }

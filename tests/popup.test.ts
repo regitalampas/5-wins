@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goldStreakLabel, popupStep, popupWeek, projectionText, shouldOpenPopup } from '../src/ui/popup';
+import { POPUP_RANK_WAIT_MS, goldStreakLabel, popupStep, popupWeek, projectionText, shouldOpenPopup } from '../src/ui/popup';
 import type { Entry, Log, WinId } from '../src/domain/types';
 import { WINS } from '../src/domain/types';
 
@@ -71,7 +71,7 @@ describe('popupStep (pending pop-up on Today)', () => {
   };
 
   it('the fifth win opens it when its climb ends', () => {
-    const r = run([fifth, { type: 'climbEnd', step: 4, due: true }, { type: 'climbEnd', step: 5, due: true }]);
+    const r = run([fifth, { type: 'climbEnd', step: 4, due: true, rankUp: false }, { type: 'climbEnd', step: 5, due: true, rankUp: false }]);
     expect(r.opened).toEqual([false, false, true]);
     expect(r.pending).toBe(false);
   });
@@ -83,16 +83,38 @@ describe('popupStep (pending pop-up on Today)', () => {
   });
 
   it('undo clears a pending pop-up', () => {
-    const r = run([fifth, { type: 'undo' }, { type: 'climbEnd', step: 5, due: true }]);
+    const r = run([fifth, { type: 'undo' }, { type: 'climbEnd', step: 5, due: true, rankUp: false }]);
     expect(r.opened).toEqual([false, false, false]);
   });
 
+  it('log, undo, log again: the next climb end to 5 opens it once', () => {
+    let pending = popupStep(false, fifth).pending;
+    expect(pending).toBe(true);
+    pending = popupStep(pending, { type: 'undo' }).pending;
+    expect(pending).toBe(false);
+    pending = popupStep(pending, fifth).pending;
+    expect(pending).toBe(true);
+    const first = popupStep(pending, { type: 'climbEnd', step: 5, due: true, rankUp: false });
+    expect(first).toEqual({ pending: false, open: true, wait: 0 });
+    expect(popupStep(first.pending, { type: 'climbEnd', step: 5, due: true, rankUp: false }).open).toBe(false);
+  });
+
+  it('a rank-up released at the climb end makes the pop-up wait for the emblem cut', () => {
+    expect(POPUP_RANK_WAIT_MS).toBe(1200);
+    expect(popupStep(true, { type: 'climbEnd', step: 5, due: true, rankUp: true }))
+      .toEqual({ pending: false, open: true, wait: 1200 });
+    expect(popupStep(true, { type: 'climbEnd', step: 5, due: true, rankUp: false }))
+      .toEqual({ pending: false, open: true, wait: 0 });
+    expect(popupStep(true, { type: 'climbEnd', step: 5, due: false, rankUp: true }))
+      .toEqual({ pending: false, open: false, wait: 0 });
+  });
+
   it('a climb end with nothing pending never opens it', () => {
-    expect(popupStep(false, { type: 'climbEnd', step: 5, due: true }).open).toBe(false);
+    expect(popupStep(false, { type: 'climbEnd', step: 5, due: true, rankUp: false }).open).toBe(false);
   });
 
   it('already shown today: the climb end clears it without opening', () => {
-    expect(popupStep(true, { type: 'climbEnd', step: 5, due: false })).toEqual({ pending: false, open: false });
+    expect(popupStep(true, { type: 'climbEnd', step: 5, due: false, rankUp: false })).toEqual({ pending: false, open: false, wait: 0 });
   });
 
   it('leave and return: the mount opens it when due, at most once a day', () => {

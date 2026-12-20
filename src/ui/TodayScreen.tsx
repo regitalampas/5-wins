@@ -11,7 +11,7 @@ import { DeedSheet } from './DeedSheet';
 import { XpGain } from './XpGain';
 import { GoldPopup } from './GoldPopup';
 import { popupStep, shouldOpenPopup, type PopupEvent } from './popup';
-import { shownClimbEnd, shownInit, shownLand, shownLog, shownReset } from './shown';
+import { releasesRankUp, shownClimbEnd, shownInit, shownLand, shownLog, shownReset } from './shown';
 
 export interface TodayScreenProps {
   /** The day on screen. */
@@ -68,6 +68,8 @@ export function TodayScreen(props: TodayScreenProps) {
   // What the status bar and figure show trails the saved log: each gain flies to the bar
   // first, and a level-up holds until the climb that earned it ends.
   const [shown, setShown] = useState(() => shownInit(level));
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
   const flights = useRef(new Map<number, Flight>());
   const nextId = useRef(0);
   /** Set by a log of today, read when the new log arrives. */
@@ -122,19 +124,39 @@ export function TodayScreen(props: TodayScreenProps) {
     });
   }
 
-  function popupEvent(ev: PopupEvent) {
-    const r = popupStep(pendingPopup.current, ev);
-    pendingPopup.current = r.pending;
-    if (!r.open) return;
+  // After a rank-up release the pop-up waits for the emblem cut. Undo, leaving Today and a
+  // day change cancel the wait; the pop-up then stays due and the mount rule opens it.
+  const popupWait = useRef<number | null>(null);
+  function cancelPopupWait() {
+    if (popupWait.current !== null) window.clearTimeout(popupWait.current);
+    popupWait.current = null;
+  }
+  useEffect(() => cancelPopupWait, [props.today, props.dayKey]);
+
+  function openPopup() {
     const p = latest.current;
     setOpen(null);
     setPopup(true);
     p.onGoldShown(p.today);
   }
 
+  function popupEvent(ev: PopupEvent) {
+    const r = popupStep(pendingPopup.current, ev);
+    pendingPopup.current = r.pending;
+    if (!r.open) return;
+    if (!r.wait) return openPopup();
+    cancelPopupWait();
+    popupWait.current = window.setTimeout(() => {
+      popupWait.current = null;
+      if (popupDue()) openPopup();
+    }, r.wait);
+  }
+
   function climbEnd(step: number) {
+    // Read before the release; Reduce Motion lands everything at the tap, so no wait.
+    const rankUp = !prefersReducedMotion() && releasesRankUp(shownRef.current, step);
     setShown((s) => shownClimbEnd(s, step));
-    popupEvent({ type: 'climbEnd', step, due: step === 5 && popupDue() });
+    popupEvent({ type: 'climbEnd', step, due: step === 5 && popupDue(), rankUp });
   }
 
   // On mount no climb is pending: a Gold today not yet shown opens at once.
@@ -176,6 +198,7 @@ export function TodayScreen(props: TodayScreenProps) {
   }
 
   function undo(win: WinId) {
+    cancelPopupWait();
     popupEvent({ type: 'undo' });
     props.onUndo(win);
     setOpen(null);
