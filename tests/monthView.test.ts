@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import {
-  firstMonth, monthCounts, monthDays, monthLength, monthName, monthOffset, monthYear, shiftMonth,
+  daysBeforeFirst, firstMonth, monthCounts, monthDays, monthLength, monthName, monthOffset, monthYear, shiftMonth,
 } from '../src/ui/monthView';
 import { WINS, type Entry, type Log, type WinId } from '../src/domain/types';
 
@@ -42,6 +42,7 @@ test('days run to today; a past month is whole', () => {
 
 test('pillar counts cover the shown month so far', () => {
   const log: Log = {
+    '2026-11-01': day('heart'),
     '2026-11-30': day(...WINS),
     '2026-12-01': day(...WINS),
     '2026-12-05': day('heart', 'mental'),
@@ -52,4 +53,18 @@ test('pillar counts cover the shown month so far', () => {
     days: 19,
   });
   expect(monthCounts(log, '2026-11', '2026-12-19').days).toBe(30);
+});
+
+test('days before the first log are counted within the shown month', () => {
+  const log: Log = { '2026-12-10': day('heart'), '2026-12-11': day('mental') };
+  expect(daysBeforeFirst(log, '2026-12', '2026-12-20')).toBe(9);
+  expect(daysBeforeFirst(log, '2027-01', '2027-01-05')).toBe(0);
+  expect(daysBeforeFirst(log, '2026-11', '2026-12-20')).toBe(0);
+  expect(daysBeforeFirst({}, '2026-12', '2026-12-20')).toBe(0);
+});
+
+test('pillar days count from the first logged day', () => {
+  const log: Log = { '2026-12-10': day('heart'), '2026-12-11': day('mental') };
+  expect(monthCounts(log, '2026-12', '2026-12-20').days).toBe(11);
+  expect(monthCounts({}, '2026-12', '2026-12-20').days).toBe(20);
 });

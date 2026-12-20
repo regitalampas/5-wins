@@ -57,10 +57,26 @@ export function monthDays(log: Log, m: MonthKey, today: DayKey): WinId[][] {
   return shownDays(m, today).map((k) => orderOf(log[k] ?? []));
 }
 
-/** How many days in the month so far had each win. */
+/** The first day with a logged win, up to today. */
+function firstLoggedDay(log: Log, today: DayKey): DayKey | undefined {
+  let first: DayKey | undefined;
+  for (const [k, day] of Object.entries(log)) {
+    if (day.length > 0 && k <= today && (!first || k < first)) first = k;
+  }
+  return first;
+}
+
+/** Days of the month before the first logged day; 0 when nothing is logged or the first log is before the month. */
+export function daysBeforeFirst(log: Log, m: MonthKey, today: DayKey): number {
+  const first = firstLoggedDay(log, today);
+  if (!first || monthOf(first) !== m) return 0;
+  return Number(first.slice(8)) - 1;
+}
+
+/** How many days in the month, counted from the first logged day, had each win. */
 export function monthCounts(log: Log, m: MonthKey, today: DayKey): { counts: Record<WinId, number>; days: number } {
   const counts = Object.fromEntries(WINS.map((w) => [w, 0])) as Record<WinId, number>;
-  const keys = shownDays(m, today);
+  const keys = shownDays(m, today).slice(daysBeforeFirst(log, m, today));
   for (const k of keys) for (const w of new Set(orderOf(log[k] ?? []))) counts[w]++;
   return { counts, days: keys.length };
 }

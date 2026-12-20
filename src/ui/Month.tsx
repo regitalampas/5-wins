@@ -3,7 +3,7 @@ import { FW } from '../fivewins';
 import type { MonthProps } from '../../design-system/components/index';
 
 /** Typed port of the bundle's Month, with the year on its own line under the name. */
-export function Month(p: MonthProps & { year: string }) {
+export function Month(p: MonthProps & { year: string; before: number }) {
   const days = p.days;
   const gold = days.filter((d) => d.length >= 5).length;
   const cells: React.ReactNode[] = [];
@@ -22,7 +22,7 @@ export function Month(p: MonthProps & { year: string }) {
         aria-current={d === p.today ? 'date' : undefined}
         onClick={() => p.onDay?.(d)}
       >
-        <FW.DayMark order={o ?? []} future={fut} />
+        <FW.DayMark order={o ?? []} future={fut || d <= p.before} />
       </button>,
     );
   }

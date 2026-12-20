@@ -4,7 +4,7 @@ import { Month } from './Month';
 import { BackArrow, Cog, IconButton } from './icons';
 import type { DayKey, Log } from '../domain/types';
 import {
-  firstMonth, monthCounts, monthDays, monthLength, monthName, monthOf, monthOffset, monthYear, shiftMonth,
+  daysBeforeFirst, firstMonth, monthCounts, monthDays, monthLength, monthName, monthOf, monthOffset, monthYear, shiftMonth,
   type MonthKey,
 } from './monthView';
 import { TrendsView } from './TrendsView';
@@ -126,6 +126,7 @@ export function HistoryScreen(props: HistoryScreenProps) {
           offset={monthOffset(shown)}
           today={shown === current ? Number(today.slice(8)) : undefined}
           days={monthDays(log, shown, today)}
+          before={daysBeforeFirst(log, shown, today)}
           onDay={openDay}
         />
         <FW.Pillars counts={counts} days={days} label={`Wins in ${name}, out of ${days} days`} />
